@@ -7,16 +7,16 @@
     "zeroconf"
   ],
   "codeowners": [
-    "@YOUR_GITHUB_USERNAME"
+    "@Bernardvdv"
   ],
   "config_flow": true,
   "dependencies": [
     "http"
   ],
-  "documentation": "https://github.com/YOUR_GITHUB_USERNAME/ha-vm-homenet-guard",
+  "documentation": "https://github.com/Bernardvdv/vm_homenet_guard",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/YOUR_GITHUB_USERNAME/ha-vm-homenet-guard/issues",
+  "issue_tracker": "https://github.com/Bernardvdv/vm_homenet_guard/issues",
   "requirements": [
     "liberty-global-gateway==2.0.1"
   ],

@@ -20,12 +20,12 @@ The Hub is reached through [`liberty-global-gateway`](https://github.com/AboveCo
 | Sagemcom F5685LGB / F5685LGE | Hub 5x | Expected to work |
 | Compal CH7465LG | Hub 3 / Connect Box | Expected to work |
 
-The same firmware runs on Ziggo SmartWifi and UPC Connect Box gateways, so those should work too. If a model lacks an endpoint, that sensor simply stays unavailable. Please [open an issue](https://github.com/YOUR_GITHUB_USERNAME/ha-vm-homenet-guard/issues) with your diagnostics if something doesn't work on your model.
+The same firmware runs on Ziggo SmartWifi and UPC Connect Box gateways, so those should work too. If a model lacks an endpoint, that sensor simply stays unavailable. Please [open an issue](https://github.com/Bernardvdv/vm_homenet_guard/issues) with your diagnostics if something doesn't work on your model.
 
 ## Install with HACS (Marketplace)
 
 1. *Settings → Marketplace* (HACS on 2026.10 and older).
-2. *⋮ → Custom repositories*, add `https://github.com/YOUR_GITHUB_USERNAME/ha-vm-homenet-guard` with category **Integration**.
+2. *⋮ → Custom repositories*, add `https://github.com/Bernardvdv/vm_homenet_guard` with category **Integration**.
 3. Find **VM HomeNet Guard**, *Download*.
 4. Restart Home Assistant.
 
@@ -56,7 +56,7 @@ The card is registered automatically — no resource to add. On any dashboard: *
 type: custom:homenet-guard-card
 ```
 
-A full-width **panel** view works best. See [Dashboard card](card.md).
+A full-width **panel** view works best — see [Create a network dashboard (step by step)](card.md#create-a-network-dashboard-step-by-step).
 
 ## Upgrading
 

@@ -6,6 +6,46 @@ The card ships with the integration and is registered automatically (`/vm_homene
 type: custom:homenet-guard-card
 ```
 
+## Create a network dashboard (step by step)
+
+The card needs the full width of the screen, so give it its own **panel** view.
+
+**Option A — a new dashboard just for the network**
+
+1. *Settings → Dashboards → + Add dashboard → New dashboard from scratch*.
+2. Title `Network`, icon `mdi:lan`, tick *Show in sidebar* → **Create**.
+3. Open the new dashboard from the sidebar and click the **pencil** (top right) to edit.
+4. Click the **pencil next to the view's name** ("Home"), set **View type** to **Panel (single card)**, title `Network` → **Save**.
+5. Click **+ Add card**, search for **VM HomeNet Guard**, select it → **Save**.
+
+**Option B — a new tab on an existing dashboard**
+
+1. Open the dashboard and click the **pencil** (top right).
+2. Click **+** at the end of the view tabs.
+3. Title `Network`, **View type: Panel (single card)** → **Save**.
+4. In the new tab: **+ Add card → VM HomeNet Guard → Save**.
+
+**Optional: change the card's settings**
+
+Edit the card, switch to the **code editor** (*Show code editor*) and add options, e.g.:
+
+```yaml
+type: custom:homenet-guard-card
+title: Network
+height: 720
+```
+
+**Optional: a wallboard tab** for a wall tablet — repeat Option B with a second panel view and use:
+
+```yaml
+type: custom:homenet-guard-card
+wallboard: true
+height: 700
+refresh: 20
+```
+
+> **Card not in the list, or "Custom element doesn't exist"?** Refresh the browser with Ctrl+F5 (Companion app: *Settings → Companion app → Debugging → Reset frontend cache*). The card loads automatically once the integration is set up, so make sure you've added the integration and restarted.
+
 ## Options
 
 | Option | Default | Description |

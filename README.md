@@ -3,7 +3,7 @@
 **Know what's on your home network, how risky it is, and how healthy your line is — for Virgin Media Hubs, in Home Assistant.**
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
-[![Validate](https://github.com/YOUR_GITHUB_USERNAME/ha-vm-homenet-guard/actions/workflows/validate.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/ha-vm-homenet-guard/actions/workflows/validate.yml)
+[![Validate](https://github.com/Bernardvdv/vm_homenet_guard/actions/workflows/validate.yml/badge.svg)](https://github.com/Bernardvdv/vm_homenet_guard/actions/workflows/validate.yml)
 ![Home Assistant 2026.10+](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -47,7 +47,7 @@ VM HomeNet Guard turns your Virgin Media Hub's device list into a live, security
 
 1. **Install** with HACS (*Settings → Marketplace → ⋮ → Custom repositories →* this repo, category *Integration*) or copy `custom_components/vm_homenet_guard` into `/config/custom_components/`. Restart Home Assistant.
 2. **Close the Hub's web page** (it allows one login at a time), then *Settings → Devices & services → Add integration → VM HomeNet Guard* and enter the Hub address (`192.168.0.1`) and admin password.
-3. **Add the card** to a dashboard — it's loaded automatically:
+3. **Add the card** — it's loaded automatically. Create a dashboard view with **View type: Panel (single card)**, then *Add card → VM HomeNet Guard* ([step by step](docs/card.md#create-a-network-dashboard-step-by-step)). In YAML:
    ```yaml
    type: custom:homenet-guard-card
    ```
