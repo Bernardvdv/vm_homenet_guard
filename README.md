@@ -9,6 +9,8 @@
 
 ![Overview](docs/images/overview.png)
 
+**[▶ Try the live demo](https://bernardvdv.github.io/vm_homenet_guard/docs/demo/)** — the real card running on sample data, no Home Assistant needed.
+
 VM HomeNet Guard turns your Virgin Media Hub's device list into a live, security-aware inventory. It polls the Hub, port-scans your LAN from Home Assistant, asks devices what they are, checks what the internet can see, and rolls it all into a **security score with a fix list** — plus a map, a sortable device list, alerts, a daily report and a line-health dashboard.
 
 > Not affiliated with or endorsed by Virgin Media. "Virgin Media" is a trademark of its owner and is used here only to describe compatible hardware.
