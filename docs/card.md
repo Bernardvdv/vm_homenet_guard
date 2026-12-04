@@ -1,0 +1,106 @@
+# Dashboard card
+
+The card ships with the integration and is registered automatically (`/vm_homenet_guard/homenet-guard-card.js`). Add it with:
+
+```yaml
+type: custom:homenet-guard-card
+```
+
+## Options
+
+| Option | Default | Description |
+|---|---|---|
+| `title` | `Network` | Card title. |
+| `height` | `600` | Height in pixels of the map, list and panels. |
+| `view` | `overview` | Tab to open on: `overview`, `map`, `list`, `internet`. |
+| `group_by` | `link` | Initial map grouping: `link` (Wi-Fi band / wired), `type` or `area` (room). |
+| `show_offline` | `false` | Show offline devices on the map and list. |
+| `refresh` | `30` | Seconds between refreshes. |
+| `wallboard` | `false` | Dark, full-screen overview with no controls — for a wall tablet. |
+| `entry_id` | first entry | Only needed if you have more than one Hub configured. |
+
+Recommended dashboard layout:
+
+```yaml
+views:
+  - title: Network
+    path: network
+    type: panel
+    cards:
+      - type: custom:homenet-guard-card
+        height: 720
+  - title: Wallboard
+    path: wallboard
+    type: panel
+    cards:
+      - type: custom:homenet-guard-card
+        wallboard: true
+        height: 700
+        refresh: 20
+```
+
+## Header
+
+Always visible: online / high / medium / untrusted counts, the tabs, **Scan now** (disabled while a scan runs) and scan status — "ports scanned 2 h ago", "port scan running", or the reason the last scan failed.
+
+## Overview tab
+
+![Overview](images/overview.png)
+
+- **Security score** ring with grade (see [Security checks → Score](security-checks.md#security-score)).
+- **Tiles**: online, untrusted, high risk, medium risk, weak Wi-Fi, watched offline. Click a tile to jump to the list filtered to those devices.
+- **Fix list**: every open issue, worst first. Each has:
+  - **How to fix** — expands concrete steps.
+  - **Accept risk** — acknowledges the finding (stays listed, no longer counts).
+  - **Trust** — for untrusted devices.
+  - **Turn UPnP off** — for the UPnP issue (asks first).
+  - **Show** — opens the device on the map.
+- **Trust all online** — baseline: marks every device online now as trusted (asks first).
+- **Recent activity** — new devices, offline/online, new ports, risk changes, Hub setting changes, failed Hub logins, new internet exposure.
+
+## Map tab
+
+![Map by room](images/map-by-room.png)
+
+- **By link / By type / By room** groupings. Rooms come from Home Assistant areas.
+- Node colour = risk (green ok, blue low, orange medium, red high). Size grows with open ports. Icon = device type.
+- **Dashed glowing ring** = untrusted. **Hollow dashed** = offline. **Pulse** = just joined or left.
+- In *By link*, links are coloured and thickened by Wi-Fi signal (green > −60 dBm, orange > −72, red weaker).
+- Search box dims everything that doesn't match (name, IP, MAC, vendor, model, type, risk, port).
+- Filter chips: **Untrusted**, **Risky**, **Weak Wi-Fi**, **Watched**; **offline** checkbox.
+- Drag nodes, scroll to zoom, drag the background to pan, click a node for its panel.
+
+## List tab
+
+![List](images/list.png)
+
+Sortable columns (click a header): name (with *untrusted*, *watched*, *update* tags), IP, type (`?` = guessed), maker/model, link, signal (orange when weak), open ports, risk, last seen and a **24-hour presence bar** (green online, grey offline). Same search and filters as the map. Click a row for the panel.
+
+## Device panel
+
+![Device panel](images/device-panel.png)
+
+- Risk, online/offline (with "offline since"), whether it's matched to a Home Assistant device.
+- **Edit**: name, type, trusted, watch + minutes → **Save**.
+- **Entity** opens the presence tracker; **Accept risks** / **Un-accept**.
+- Model, firmware (with pending update), IP, MAC (marks private/randomised addresses), network-chip vendor, mDNS services it announces, link and signal, first and last seen.
+- **Presence** bar for 24 h or 7 d with "online X %, dropped off N times".
+- **Findings** and **open ports** with probe details: product/version banner, web page title, server header, certificate subject and expiry, open-SOCKS result.
+
+## Internet tab
+
+![Internet](images/internet.png)
+
+- **Connection**: Hub reachable, public IP, gateway, DNS, firmware, UPnP (with *Turn off*), DMZ, port forwards.
+- **Seen from the internet**: ports and known vulnerabilities Shodan has recorded for your public IP, reverse DNS name, when it was checked.
+- **Measured speed**: any `sensor.speedtest_*` entities (install the *Speedtest.net* integration) with history.
+- **Charts** (24 h / 7 d): downstream SNR (healthy ≥ 35 dB), downstream power (healthy −6 to +10 dBmV), uncorrected errors (rising = packet loss), T3 timeouts (each one a dropped contact with Virgin's network).
+- **Hub event log**.
+
+History comes from Home Assistant's recorder, so charts fill in over time.
+
+## Wallboard
+
+![Wallboard](images/wallboard.png)
+
+`wallboard: true` shows a dark overview — score, tiles, top fixes and recent activity — with no buttons, filters or tabs.

@@ -1,0 +1,250 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VM HomeNet Guard",
+        "description": "Close the Hub's web page first: it allows only one login at a time.",
+        "data": {
+          "host": "Hub address",
+          "password": "Hub admin password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-enter Hub password",
+        "data": {
+          "password": "Hub admin password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong password.",
+      "locked_out": "The Hub has locked logins after failed attempts. Wait a few minutes.",
+      "session_busy": "Someone is logged in to the Hub (web page open?). Close it and retry.",
+      "cannot_connect": "Can't reach the Hub."
+    },
+    "abort": {
+      "already_configured": "This Hub is already set up.",
+      "reauth_successful": "Password updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Scan settings",
+        "data": {
+          "subnet": "Subnet to scan (blank = from Hub)",
+          "scan_interval_hours": "Port scan every (hours)",
+          "top_ports": "Ports per host",
+          "notify": "Notify on new devices and new high risks",
+          "notify_service": "Send notifications and reports to (blank = HA notifications)",
+          "digest": "Network report",
+          "digest_time": "Report time",
+          "internet_check": "Check what the internet can see on your public IP (sends your IP to Shodan InternetDB)"
+        }
+      }
+    }
+  },
+  "issues": {
+    "nmap_missing": {
+      "title": "nmap not available",
+      "description": "VM HomeNet Guard couldn't find the nmap binary in the Home Assistant container, so port scans and risk checks are disabled. The Hub host list still works."
+    }
+  },
+  "services": {
+    "acknowledge": {
+      "name": "Acknowledge finding",
+      "description": "Accept a risk finding so it no longer raises the device's risk level.",
+      "fields": {
+        "mac": {
+          "name": "MAC address",
+          "description": "Device MAC address."
+        },
+        "finding": {
+          "name": "Finding",
+          "description": "Finding key (usually the port). Blank = all current findings."
+        }
+      }
+    },
+    "unacknowledge": {
+      "name": "Un-acknowledge finding",
+      "description": "Count an acknowledged finding again.",
+      "fields": {
+        "mac": {
+          "name": "MAC address",
+          "description": "Device MAC address."
+        },
+        "finding": {
+          "name": "Finding",
+          "description": "Finding key. Blank = all."
+        }
+      }
+    },
+    "set_device": {
+      "name": "Set device details",
+      "description": "Name, type, trust or watch a network device.",
+      "fields": {
+        "mac": {
+          "name": "MAC address",
+          "description": "Device MAC address."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Display name. Blank = automatic."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Device type. Blank = guessed."
+        },
+        "trusted": {
+          "name": "Trusted",
+          "description": "You know this device and expect it on your network."
+        },
+        "watch": {
+          "name": "Watch",
+          "description": "Notify when this device drops off the network."
+        },
+        "watch_minutes": {
+          "name": "Offline for",
+          "description": "Minutes offline before notifying."
+        }
+      }
+    },
+    "trust_all": {
+      "name": "Trust all online devices",
+      "description": "Mark every device connected right now as trusted."
+    },
+    "scan": {
+      "name": "Scan network",
+      "description": "Start a port scan now."
+    },
+    "send_digest": {
+      "name": "Send network report",
+      "description": "Send the network report now.",
+      "fields": {
+        "period": {
+          "name": "Period",
+          "description": "day or week (label only)."
+        }
+      }
+    },
+    "set_upnp": {
+      "name": "Set Hub UPnP",
+      "description": "Turn UPnP on the Hub on or off.",
+      "fields": {
+        "enable": {
+          "name": "Enable",
+          "description": "On or off."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "risk": {
+        "name": "Network risk",
+        "state": {
+          "ok": "OK",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "rssi": {
+        "name": "Wi-Fi signal"
+      },
+      "connected_devices": {
+        "name": "Connected devices"
+      },
+      "known_devices": {
+        "name": "Known devices"
+      },
+      "unidentified_devices": {
+        "name": "Unidentified devices"
+      },
+      "high_risk_devices": {
+        "name": "High-risk devices"
+      },
+      "medium_risk_devices": {
+        "name": "Medium-risk devices"
+      },
+      "last_scan": {
+        "name": "Last port scan"
+      },
+      "port_forwards": {
+        "name": "Port forwarding rules"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "downstream_snr_min": {
+        "name": "Downstream SNR (min)"
+      },
+      "downstream_power_min": {
+        "name": "Downstream power (min)"
+      },
+      "downstream_power_max": {
+        "name": "Downstream power (max)"
+      },
+      "uncorrected_errors": {
+        "name": "Uncorrected errors"
+      },
+      "t3_timeouts": {
+        "name": "T3 timeouts"
+      },
+      "untrusted_devices": {
+        "name": "Untrusted devices online"
+      },
+      "watched_offline": {
+        "name": "Watched devices offline"
+      },
+      "weak_wifi_devices": {
+        "name": "Weak Wi-Fi devices"
+      },
+      "security_score": {
+        "name": "Security score"
+      },
+      "wan_ip": {
+        "name": "Public IP"
+      }
+    },
+    "binary_sensor": {
+      "hub_reachable": {
+        "name": "Hub reachable"
+      },
+      "upnp": {
+        "name": "UPnP enabled"
+      },
+      "dmz": {
+        "name": "DMZ enabled"
+      },
+      "scan_running": {
+        "name": "Port scan running"
+      },
+      "untrusted_online": {
+        "name": "Untrusted device online"
+      }
+    },
+    "button": {
+      "scan_now": {
+        "name": "Scan network now"
+      },
+      "trust_all": {
+        "name": "Trust all online devices"
+      }
+    },
+    "switch": {
+      "upnp_switch": {
+        "name": "UPnP"
+      }
+    }
+  },
+  "selector": {
+    "digest": {
+      "options": {
+        "off": "Off",
+        "daily": "Daily",
+        "weekly": "Weekly (Mondays)"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Demo harness: renders the real card with fake data and a fake `hass`. Used to make the screenshots in docs/images. -->
+<html><head><meta charset="utf-8"><title>VM HomeNet Guard demo</title><style>
+:root{--card-background-color:#fff;--primary-text-color:#212121;--secondary-text-color:#727272;--divider-color:#e0e0e0;--secondary-background-color:#f2f4f7;--primary-color:#03a9f4;--text-primary-color:#fff}
+body{font-family:Roboto,"Segoe UI",sans-serif;background:#f5f5f5;margin:0;padding:16px}
+body.dark{--card-background-color:#1c1c1c;--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--divider-color:#333;--secondary-background-color:#262626;background:#111}
+ha-card{border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+</style>
+<script src="demo-data.js"></script>
+<script src="../../custom_components/vm_homenet_guard/www/homenet-guard-card.js"></script></head><body>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.get("dark")) document.body.classList.add("dark");
+customElements.define("ha-card", class extends HTMLElement {});
+customElements.define("ha-icon", class extends HTMLElement {}); // icons are HA's; left blank here
+function fakeHistory(ids, start) {
+  let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = {}, s = new Date(start).getTime() / 1000, now = Date.now() / 1000;
+  for (const id of ids) {
+    const rows = []; let t = s;
+    if (id.startsWith("sensor.")) {
+      let v = id.includes("snr") ? 40 : id.includes("power") ? 0.6 : id.includes("t3") ? 8 : 700;
+      while (t < now) { rows.push({ s: String(v), lu: t }); t += 3600 * (1 + rnd() * 3);
+        v += id.includes("uncor") ? rnd() * 20 : id.includes("t3") ? (rnd() < .2 ? 1 : 0) : (rnd() - .5); }
+    } else { let st = "home"; while (t < now) { rows.push({ s: st, lu: t }); t += st === "home" ? 3600 * (2 + rnd() * 10) : 600 * (1 + rnd() * 6); st = st === "home" ? "not_home" : "home"; } }
+    out[id] = rows;
+  }
+  return out;
+}
+const card = document.createElement("homenet-guard-card");
+card.setConfig({ title: "Network", height: Number(params.get("h") || 620), view: params.get("view") || "overview",
+  group_by: params.get("group") || "link", wallboard: !!params.get("wallboard") });
+document.body.appendChild(card);
+card.hass = {
+  states: { "sensor.speedtest_download": { state: "1104.3", attributes: { friendly_name: "SpeedTest Download", unit_of_measurement: "Mbit/s" } } },
+  callWS: async (m) => (m.type === "history/history_during_period" ? fakeHistory(m.entity_ids, m.start_time) : window.DEMO_DATA),
+  callService: async () => {},
+};
+</script></body></html>

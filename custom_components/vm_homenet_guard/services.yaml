@@ -1,0 +1,62 @@
+acknowledge:
+  fields:
+    mac:
+      required: true
+      example: "aa:bb:cc:11:22:33"
+      selector:
+        text:
+    finding:
+      example: "5432"
+      selector:
+        text:
+unacknowledge:
+  fields:
+    mac:
+      required: true
+      example: "aa:bb:cc:11:22:33"
+      selector:
+        text:
+    finding:
+      example: "5432"
+      selector:
+        text:
+set_device:
+  fields:
+    mac:
+      required: true
+      example: "aa:bb:cc:11:22:33"
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    type:
+      selector:
+        select:
+          options: [camera, doorbell, plug, light, speaker, tv, console, computer, phone, tablet, watch, server, network, hub, iot, appliance, printer, vacuum, energy, other]
+    trusted:
+      selector:
+        boolean:
+    watch:
+      selector:
+        boolean:
+    watch_minutes:
+      selector:
+        number:
+          min: 5
+          max: 1440
+          unit_of_measurement: min
+trust_all:
+scan:
+send_digest:
+  fields:
+    period:
+      selector:
+        select:
+          options: [day, week]
+set_upnp:
+  fields:
+    enable:
+      required: true
+      selector:
+        boolean:
