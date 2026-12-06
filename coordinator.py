@@ -302,6 +302,7 @@ class ScanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
 
 WEAK_RSSI = -75
+DEEP_KEYS = ("name", "manufacturer", "model", "firmware", "os", "type_hint")
 DEFAULT_WATCH_MINUTES = 10
 
 
@@ -318,12 +319,13 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "known": {}, "scan": None, "ack": [], "meta": {}, "hub": None,
             "nmap_opts": None, "last_event_time": None, "hub_config": None,
             "log": [], "digest_last": None, "baseline_done": False,
-            "discovery": {}, "exposure": None,
+            "discovery": {}, "exposure": None, "deep": {},
         }
         self.oui: dict[str, str] = {}
         self.hub_device_id: str | None = None
         self._hub_seen: Any = None
         self._scan_kicked = False
+        self.identifying: set[str] = set()
 
     # -- lifecycle ---------------------------------------------------------------------
 
@@ -389,6 +391,32 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 stored[mac] = {**facts, "seen": stamp}
         self._save()
         self.rebuild()
+
+    def start_identify(self, mac: str) -> None:
+        """Deep-identify one device in the background (button in the card)."""
+        if mac in self.identifying:
+            return
+        self.identifying.add(mac)
+        self.rebuild()
+        self.entry.async_create_background_task(self.hass, self._identify(mac), f"{DOMAIN} identify {mac}")
+
+    async def _identify(self, mac: str) -> None:
+        from .deep import identify
+
+        try:
+            ip = ((self.data or {}).get("devices", {}).get(mac) or {}).get("ip")
+            if not ip:
+                return
+            result = await identify(ip, self.scan.opts)
+            self.state.setdefault("deep", {})[mac] = {**result, "ip": ip, "time": dt_util.utcnow().isoformat()}
+            found = ", ".join(f"{k} {result[k]}" for k in ("name", "manufacturer", "model", "os") if result.get(k))
+            self.log("identify", f"Identified {ip}: {found or 'nothing new'}", mac)
+            self._save()
+        except Exception:
+            _LOGGER.exception("Identifying %s failed", mac)
+        finally:
+            self.identifying.discard(mac)
+            self.rebuild()
 
     async def async_check_exposure(self, now: Any = None) -> None:
         """What the internet sees on the public IP (Shodan InternetDB, refreshed every few days by Shodan)."""
@@ -503,6 +531,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         ack = self.acknowledged
         metas = self.state.get("meta", {})
         disc_all = self.state.get("discovery", {})
+        deep_all = self.state.get("deep", {})
         updates: dict[str, list[str]] = {}
         for ent in er.async_get(self.hass).entities.values():
             if ent.domain == "update" and ent.device_id and not ent.disabled_by:
@@ -512,7 +541,9 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for mac in set(hub_hosts) | set(scan_hosts):
             h, s, meta = hub_hosts.get(mac, {}), scan_hosts.get(mac, {}), metas.get(mac, {})
             ip = h.get("ip") or s.get("ip")
-            disc = disc_all.get(mac, {})
+            deep = deep_all.get(mac, {})
+            # A deep identify answers better than hourly discovery for the fields it found.
+            disc = {**disc_all.get(mac, {}), **{k: deep[k] for k in DEEP_KEYS if deep.get(k)}}
             match = index.match(mac, ip, disc.get("local_ids")) if index else None
             ha_dev = match.device if match else None
             own = dev_reg.async_get_device_by_identifier((DOMAIN, mac), self.entry.entry_id)
@@ -563,7 +594,10 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "area": area.name if area else None,
                 "model": model,
                 "manufacturer": (ha_dev and ha_dev.manufacturer) or disc.get("manufacturer"),
-                "firmware": (ha_dev and ha_dev.sw_version) or disc.get("esphome"),
+                "firmware": (ha_dev and ha_dev.sw_version) or disc.get("esphome") or disc.get("firmware"),
+                "os": disc.get("os"),
+                "identify": {k: deep.get(k) for k in ("time", "evidence", "ports", "os", "firmware")} if deep else None,
+                "identifying": mac in self.identifying,
                 "update": upd,
                 "services": disc.get("services", []),
                 "discovered": {k: v for k, v in disc.items() if k not in ("services", "seen")} or None,
