@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-06
+
+- Fix setup failing with "too many values to unpack" when another integration registers 3-part device identifiers.
+- A failure while matching Home Assistant devices is logged and skipped instead of stopping the integration.
+
 ## 1.1.0 — 2026-12-06
 
 Better identification of unnamed devices.
