@@ -65,6 +65,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .devicetype import guess_type
+from .identify import build_index
 from .probe import probe_hosts, version_findings
 from .risk import assess, is_randomized_mac, rank
 from .scanner import ScanError, load_oui, oui_vendor, run_scan
@@ -209,6 +210,17 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "connected": bool(h.connected),
             }
         return hosts, True
+
+
+def _fallback_label(vendor: str | None, randomized: bool, disc: dict[str, Any]) -> str:
+    """Last-resort name. 'Private' as an IEEE vendor means the maker paid to hide its name."""
+    if randomized:
+        return "Private MAC"
+    if disc.get("manufacturer") and disc.get("model"):
+        return f"{disc['manufacturer']} {disc['model']}"
+    if not vendor:
+        return "Unknown"
+    return "Unlisted maker" if vendor.lower() == "private" else vendor
 
 
 def _clean(value: str | None) -> str | None:
@@ -483,6 +495,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 scan_hosts[mac] = s
         dev_reg = dr.async_get(self.hass)
         area_reg = ar.async_get(self.hass)
+        index = build_index(self.hass, self.entry.entry_id)
         ack = self.acknowledged
         metas = self.state.get("meta", {})
         disc_all = self.state.get("discovery", {})
@@ -494,27 +507,26 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         for mac in set(hub_hosts) | set(scan_hosts):
             h, s, meta = hub_hosts.get(mac, {}), scan_hosts.get(mac, {}), metas.get(mac, {})
-            # Devices belong to one config entry: other integrations' devices with this MAC are matches.
-            ha_dev = next(
-                (d for d in dev_reg.async_get_devices(connections={(MAC, mac)}) if d.config_entry_id != self.entry.entry_id),
-                None,
-            )
-            own = dev_reg.async_get_device_by_identifier((DOMAIN, mac), self.entry.entry_id)
-            ha_name = (ha_dev.name_by_user or ha_dev.name) if ha_dev else None
-            vendor = s.get("vendor") or oui_vendor(self.oui, mac)
             ip = h.get("ip") or s.get("ip")
-            ports = s.get("ports", [])
             disc = disc_all.get(mac, {})
+            match = index.match(mac, ip, disc.get("local_ids"))
+            ha_dev = match.device if match else None
+            own = dev_reg.async_get_device_by_identifier((DOMAIN, mac), self.entry.entry_id)
+            ha_name = match.name if match else None
+            # DHCP can hand an IP to another device: an IP match only names otherwise nameless hosts.
+            strong = bool(match and match.source != "ip")
+            vendor = s.get("vendor") or oui_vendor(self.oui, mac)
+            ports = s.get("ports", [])
             upd = self._update_info(updates.get(ha_dev.id, []) if ha_dev else [])
             extra = [(k, lvl, label, p["port"]) for p in ports for k, lvl, label in version_findings(p)]
             if upd and upd["available"]:
                 extra.append(("fw", "low", f"Firmware update available: {upd['installed']} -> {upd['latest']}", None))
             risk, findings = assess(mac, ip, ports, hub.get("port_forwards", []), hub.get("dmz_ip"), ack, extra)
             randomized = is_randomized_mac(mac)
-            fallback = f"{'Private' if randomized else (vendor or 'Unknown')} {mac[-5:].replace(':', '')}"
+            fallback = f"{_fallback_label(vendor, randomized, disc)} {mac[-5:].replace(':', '')}"
             name = (
-                meta.get("name") or (own and own.name_by_user) or ha_name or disc.get("name")
-                or h.get("name") or s.get("hostname") or disc.get("mdns_name") or fallback
+                meta.get("name") or (own and own.name_by_user) or (strong and ha_name) or disc.get("name")
+                or h.get("name") or s.get("hostname") or disc.get("mdns_name") or ha_name or fallback
             )
             model = (ha_dev and ha_dev.model) or disc.get("model") or disc.get("model_number")
             connected = h["connected"] if h else bool(s)
@@ -556,6 +568,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "watch_minutes": meta.get("watch_minutes", DEFAULT_WATCH_MINUTES),
                 "ha_device_id": ha_dev.id if ha_dev else None,
                 "ha_device_name": ha_name,
+                "identified_by": match.source if match else None,
                 "device_id": own.id if own else None,
             }
 

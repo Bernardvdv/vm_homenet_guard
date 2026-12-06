@@ -22,10 +22,12 @@ Check *Settings → System → Logs* for `vm_homenet_guard`. A scan has a 45-min
 
 Home Assistant's nmap has no script engine, so `-sV` and NSE scripts are skipped. The built-in probes add titles, certificates, banners and the SOCKS check after each scan. Press **Scan now** after upgrading to fill them in.
 
-### Lots of devices called "Espressif 1a2b" or "Private 9c3d"
+### Lots of devices called "Espressif 1a2b", "Private MAC 9c3d" or "Unlisted maker 5f58"
 
-- *Espressif/Tuya/…* — the network chip maker; set a name and type in the device panel, or add the device to Home Assistant via its own integration and the name is picked up.
-- *Private* — a phone, tablet or watch using a randomised Wi-Fi address. Name it once; the address stays stable per network.
+- *Espressif/Tuya/…* — the network chip maker. Add the device to Home Assistant via its own integration and the name is picked up (by MAC, MAC in its identifiers, Bluetooth MAC, Tuya/Govee LAN id, or IP). Otherwise set a name and type in the device panel; switching a suspect device off and watching which entry goes away also works.
+- *Govee* lights show up as "Shenzhen Intellirocks" or "Unlisted maker"; turn on *LAN Control* for each light in the Govee app to get its model.
+- *Private MAC* — a phone, tablet or watch using a randomised Wi-Fi address. On iPhone/Apple Watch set *Private Wi-Fi Address* to *Fixed* (or Off) for your home network so it stays one entry, then name it once.
+- *Unlisted maker* — the manufacturer registered its MAC prefix as "Private" in the IEEE list.
 
 ### The map is slow or cluttered
 
@@ -46,7 +48,7 @@ Shodan rescans every few days. It will clear after their next scan.
 ## FAQ
 
 **Does it slow my network down?**
-No. A Hub poll every 5 minutes, a port scan every 6 hours (a few thousand small packets spread over minutes), and a 6-second mDNS browse each hour.
+No. A Hub poll every 5 minutes, a port scan every 6 hours (a few thousand small packets spread over minutes), a 6-second mDNS browse, a 12-second listen for Tuya broadcasts and one Govee multicast query each hour.
 
 **Can a scan break devices?**
 Only gentle checks run — no exploit, brute-force or denial-of-service scripts. Some very cheap IoT devices log or briefly hiccup on any port scan; if one misbehaves, exclude it by narrowing *Subnet to scan* or lower the scan frequency.

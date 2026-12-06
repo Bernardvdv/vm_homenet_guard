@@ -1,4 +1,8 @@
 /* VM HomeNet Guard card: map + list of devices on the LAN. No external dependencies. ASCII only. */
+const MATCHED_BY = {
+  mac: "same MAC", identifier: "MAC in device id", bluetooth: "Bluetooth MAC",
+  local_id: "LAN device id", ip: "same IP",
+};
 const RISK_COLOR = {
   ok: "var(--success-color, #43a047)",
   low: "var(--info-color, #039be5)",
@@ -561,7 +565,7 @@ class HomeNetGuardCard extends HTMLElement {
       <h3>${esc(d.name)}</h3>
       <span class="lvl" style="background:${RISK_COLOR[d.risk]}">${esc(d.risk)}</span>
       ${d.connected ? "online" : `offline since ${esc(ago(d.offline_since || d.last_seen))}`}
-      ${d.ha_device_name ? ` ${DOT} in HA as ${esc(d.ha_device_name)}` : ` ${DOT} not in HA`}
+      ${d.ha_device_name ? ` ${DOT} in HA as ${esc(d.ha_device_name)}${MATCHED_BY[d.identified_by] ? ` <small>(${MATCHED_BY[d.identified_by]})</small>` : ""}` : ` ${DOT} not in HA`}
       <div class="edit">
         <span>Name</span><input type="text" id="e-name" placeholder="${esc(d.name)}" value="">
         <span>Type</span><select id="e-type"><option value="">auto (${esc(d.type_guessed ? d.type : "guess")})</option>${types

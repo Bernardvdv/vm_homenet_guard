@@ -63,5 +63,5 @@ class NetTracker(HostEntity, ScannerEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         d = self.device or {}
-        keys = ("vendor", "type", "trusted", "interface", "band", "ssid", "rssi", "risk", "first_seen", "last_seen")
+        keys = ("vendor", "type", "trusted", "interface", "band", "ssid", "rssi", "risk", "first_seen", "last_seen", "identified_by")
         return {k: d.get(k) for k in keys}

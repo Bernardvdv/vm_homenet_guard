@@ -98,6 +98,20 @@ async def test_existing_device_not_renamed(hass: HomeAssistant, client, scan) ->
     assert inv.data["devices"]["ec:2b:eb:09:f1:cd"]["ha_device_id"] == dev.id
 
 
+async def test_identified_by_mqtt_identifier_and_ip(hass: HomeAssistant, client, scan) -> None:
+    mqtt = MockConfigEntry(domain="mqtt")
+    mqtt.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=mqtt.entry_id, identifiers={("mqtt", "lnlinkha_ac416a4a2a18")}, name="eMotion Pro",
+    )
+    MockConfigEntry(domain="wled", title="WLED Matrix", data={"host": "192.168.0.48"}).add_to_hass(hass)
+    await _setup(hass)
+    devices = hass.config_entries.async_entries(DOMAIN)[0].runtime_data.data["devices"]
+    assert (devices[SOCKS]["name"], devices[SOCKS]["identified_by"]) == ("eMotion Pro", "identifier")
+    office = devices["aa:bb:cc:00:00:01"]
+    assert (office["ha_device_name"], office["identified_by"], office["name"]) == ("WLED Matrix", "ip", "office-mbp")
+
+
 async def test_new_device_event_and_ack(hass: HomeAssistant, client, scan) -> None:
     entry = await _setup(hass)
     await hass.async_block_till_done(wait_background_tasks=True)

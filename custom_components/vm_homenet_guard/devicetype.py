@@ -39,7 +39,7 @@ _RULES: list[tuple[str, str]] = [
     ("watch", r"watch"),
     ("console", r"xbox|playstation|ps5|nintendo"),
     ("tv", r"fire.?tv|tv\b|roku|chromecast|bravia|firetvstick|\btv "),
-    ("speaker", r"sonos|nest.?mini|home.?mini|echo|homepod|voice"),
+    ("speaker", r"sonos|nest.?mini|home.?mini|echo|homepod|voice|amazon|spotifyconnect"),
     ("plug", r"kp10\d|hs1\d\d|plug|socket|meross_smart_plug"),
     ("light", r"bulb|wled|light|lamp|govee|intellirocks|lifx|hue"),
     ("appliance", r"dryer|washer|dishwasher|fridge|oven|heater|diffuser|haier"),
@@ -57,11 +57,29 @@ def guess_type(vendor: str | None, name: str | None, hostname: str | None, ports
     for kind, pattern in _RULES:
         if re.search(pattern, hay):
             return kind
-    port_set = {p["port"] for p in ports}
-    if 554 in port_set:
-        return "camera"
-    if {8008, 8009} <= port_set:
-        return "speaker"
-    if 22 in port_set:
-        return "server"
+    return guess_from_ports({p["port"] for p in ports})
+
+
+# (type, ports that must all be open), first match wins.
+_PORT_RULES: list[tuple[str, set[int]]] = [
+    ("camera", {554}),            # RTSP
+    ("tv", {5555, 8009}),         # ADB + Cast: Android/Google TV
+    ("tv", {6466}),               # Android TV remote
+    ("tv", {8001}),               # Samsung TV API
+    ("speaker", {1400}),          # Sonos
+    ("speaker", {8009}),          # Cast audio
+    ("speaker", {8008}),
+    ("printer", {9100}),
+    ("printer", {631}),
+    ("phone", {62078}),           # iOS lockdown
+    ("iot", {6668}),              # Tuya local
+    ("server", {3128}),           # HTTP proxy
+    ("server", {22}),
+]
+
+
+def guess_from_ports(port_set: set[int]) -> str:
+    for kind, needed in _PORT_RULES:
+        if needed <= port_set:
+            return kind
     return "other"

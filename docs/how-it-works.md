@@ -40,13 +40,22 @@
 For each MAC, data is merged from:
 
 1. **Your settings** (name, type, trusted, watch).
-2. **Home Assistant devices** with the same MAC from other integrations — name, area, model, firmware, update entities.
-3. **mDNS/Bonjour** — 21 service types (Google Cast, AirPlay, HomeKit, ESPHome, Sonos, Shelly, WLED, printers, Matter …) browsed for 6 seconds every hour using Home Assistant's shared zeroconf instance; TXT records give friendly names, models and HomeKit categories.
-4. **SSDP/UPnP** — Home Assistant's SSDP cache: friendly name, manufacturer, model name/number, serial.
-5. **The Hub** — device name, hostname, Wi-Fi band, SSID, RSSI, link speed, connected state.
-6. **nmap's MAC vendor database** (`nmap-mac-prefixes`).
+2. **Home Assistant devices** from other integrations — name, area, model, firmware, update entities. Matched, strongest first, by:
+   - the same MAC as a device connection;
+   - the MAC (with or without separators) inside a device identifier or name, e.g. MQTT devices such as `eMotion Pro (e04b41012219)`;
+   - a Bluetooth connection one or two above the Wi-Fi MAC (ESP32 chips registered by BLE integrations);
+   - a Tuya or Govee device id announced on the LAN that is a device identifier (e.g. the Tuya cloud integration);
+   - exactly one config entry set up against the device's IP (`host` / `ip_address`). An IP match only names a host the Hub has no name for, since DHCP can move IPs.
 
-Name priority: your name → Home Assistant name → mDNS/UPnP name → Hub name → hostname → mDNS instance name → "Vendor abcd". Randomised (private) MAC addresses are detected and labelled. Device **type** comes from your setting, a HomeKit category, or pattern matching on vendor/name/model/services/ports.
+   The device panel shows how a device was matched; trackers carry it as `identified_by`.
+3. **Tuya LAN broadcasts** (UDP 6666/6667, listened to for 12 seconds each hour) — device id, product key, protocol version. Tuya 3.5 devices are not decoded.
+4. **Govee LAN API** (multicast scan, UDP 4001/4002) — model (SKU) and device id. Needs *LAN Control* turned on per device in the Govee app.
+5. **mDNS/Bonjour** — 21 service types (Google Cast, AirPlay, HomeKit, ESPHome, Sonos, Shelly, WLED, printers, Matter …) browsed for 6 seconds every hour using Home Assistant's shared zeroconf instance; TXT records give friendly names, models and HomeKit categories.
+6. **SSDP/UPnP** — Home Assistant's SSDP cache: friendly name, manufacturer, model name/number, serial.
+7. **The Hub** — device name, hostname, Wi-Fi band, SSID, RSSI, link speed, connected state.
+8. **nmap's MAC vendor database** (`nmap-mac-prefixes`).
+
+Name priority: your name → Home Assistant name → mDNS/UPnP name → Hub name → hostname → mDNS instance name → Home Assistant name matched by IP → "Govee H618E abcd" / "Vendor abcd". Randomised MACs are named "Private MAC abcd"; makers registered as "Private" in the IEEE list are named "Unlisted maker abcd". Device **type** comes from your setting, a HomeKit category, pattern matching on vendor/name/model/services, then open ports (RTSP → camera, ADB + Cast → TV, Sonos 1400, Cast 8008/8009 → speaker, printer ports, iOS 62078 → phone, Tuya 6668 → IoT, Squid 3128 / SSH → server).
 
 Discovery results are stored **per MAC**, so they survive IP changes.
 

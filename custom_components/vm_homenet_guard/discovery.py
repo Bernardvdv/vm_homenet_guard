@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
+import socket
+import struct
+from hashlib import md5
 from typing import Any
 from urllib.parse import urlparse
 
@@ -121,18 +125,133 @@ async def ssdp(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     return out
 
 
+# -- LAN announcements ----------------------------------------------------------------------
+
+TUYA_PORTS = (6666, 6667)  # 3.1 plaintext, 3.3/3.4 AES-ECB with a published key
+TUYA_UDP_KEY = md5(b"yGAdlopoPVldABfn").digest()
+GOVEE_SCAN = json.dumps({"msg": {"cmd": "scan", "data": {"account_topic": "reserve"}}}).encode()
+GOVEE_GROUP, GOVEE_SEND, GOVEE_RECV = "239.255.255.250", 4001, 4002
+
+
+def tuya_decode(packet: bytes) -> dict[str, Any] | None:
+    """Decode a Tuya UDP broadcast (0x55AA frame) to its JSON body, or None."""
+    if len(packet) < 28 or packet[:4] != b"\x00\x00\x55\xaa":
+        return None
+    (length,) = struct.unpack(">I", packet[12:16])
+    for trailer in (8, 36):  # CRC32 + suffix, or 3.4's HMAC + suffix
+        body = packet[16 : 16 + length - trailer]
+        if body[:4] == b"\x00\x00\x00\x00":
+            body = body[4:]
+        if body[:1] != b"{" and body and len(body) % 16 == 0:
+            from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+            dec = Cipher(algorithms.AES(TUYA_UDP_KEY), modes.ECB()).decryptor()
+            body = dec.update(body) + dec.finalize()
+            body = body[: -body[-1]] if 0 < body[-1] <= 16 else body
+        with contextlib.suppress(ValueError, UnicodeDecodeError):
+            data = json.loads(body.decode())
+            if isinstance(data, dict) and data.get("gwId"):
+                return data
+    return None
+
+
+class _Collector(asyncio.DatagramProtocol):
+    def __init__(self, handle) -> None:
+        self.handle = handle
+
+    def datagram_received(self, data: bytes, addr: tuple[str, int]) -> None:
+        with contextlib.suppress(Exception):
+            self.handle(data, addr[0])
+
+
+def _udp_socket(port: int, group: str | None = None) -> socket.socket:
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    if hasattr(socket, "SO_REUSEPORT"):
+        with contextlib.suppress(OSError):
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+    sock.bind(("", port))
+    if group:
+        mreq = struct.pack("4s4s", socket.inet_aton(group), socket.inet_aton("0.0.0.0"))
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+    sock.setblocking(False)
+    return sock
+
+
+async def _listen(ports: list[tuple[int, str | None]], handle, seconds: float, on_open=None) -> None:
+    loop = asyncio.get_running_loop()
+    transports = []
+    try:
+        for port, group in ports:
+            try:
+                sock = _udp_socket(port, group)
+            except OSError as err:
+                _LOGGER.debug("UDP %s unavailable: %s", port, err)
+                continue
+            transport, _ = await loop.create_datagram_endpoint(lambda: _Collector(handle), sock=sock)
+            transports.append(transport)
+        if transports:
+            if on_open:
+                on_open()
+            await asyncio.sleep(seconds)
+    finally:
+        for t in transports:
+            t.close()
+
+
+async def tuya(hass: HomeAssistant, listen: float = 12.0) -> dict[str, dict[str, Any]]:
+    """Tuya devices broadcast their id every few seconds; returns {ip: facts}."""
+    out: dict[str, dict[str, Any]] = {}
+
+    def handle(data: bytes, src: str) -> None:
+        if msg := tuya_decode(data):
+            out[msg.get("ip") or src] = {
+                "local_ids": [msg["gwId"]], "tuya_product": msg.get("productKey"),
+                "tuya_version": msg.get("version"), "services": ["_tuya"],
+            }
+
+    await _listen([(p, None) for p in TUYA_PORTS], handle, listen)
+    return out
+
+
+async def govee(hass: HomeAssistant, listen: float = 3.0) -> dict[str, dict[str, Any]]:
+    """Govee LAN API (when 'LAN Control' is on in the Govee app); returns {ip: facts}."""
+    out: dict[str, dict[str, Any]] = {}
+
+    def handle(data: bytes, src: str) -> None:
+        info = (json.loads(data).get("msg") or {}).get("data") or {}
+        if sku := info.get("sku"):
+            out[info.get("ip") or src] = {
+                "manufacturer": "Govee", "model": sku,
+                "local_ids": [info["device"]] if info.get("device") else [],
+                "type_hint": "light", "services": ["_govee"],
+            }
+
+    def send() -> None:
+        with contextlib.closing(socket.socket(socket.AF_INET, socket.SOCK_DGRAM)) as s:
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+            s.sendto(GOVEE_SCAN, (GOVEE_GROUP, GOVEE_SEND))
+
+    await _listen([(GOVEE_RECV, None)], handle, listen, on_open=send)
+    return out
+
+
 async def collect(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
-    """{ip: merged facts}. mDNS wins for names/models; SSDP adds manufacturer, serial, model numbers."""
-    results = await asyncio.gather(mdns(hass), ssdp(hass), return_exceptions=True)
+    """{ip: merged facts}. mDNS wins for names/models; SSDP, Tuya and Govee add the rest."""
+    sources = ("mdns", "ssdp", "tuya", "govee")
+    results = await asyncio.gather(mdns(hass), ssdp(hass), tuya(hass), govee(hass), return_exceptions=True)
     merged: dict[str, dict[str, Any]] = {}
-    for source, res in zip(("mdns", "ssdp"), results, strict=True):
+    for source, res in zip(sources, results, strict=True):
         if isinstance(res, BaseException):
             _LOGGER.debug("%s discovery failed: %s", source, res)
             continue
         for ip, facts in res.items():
             target = merged.setdefault(ip, {})
             for k, v in facts.items():
-                target.setdefault(k, v)
+                if k in ("services", "local_ids") and k in target:
+                    target[k] = target[k] + [x for x in v if x not in target[k]]
+                else:
+                    target.setdefault(k, v)
             target.setdefault("sources", []).append(source)
     return merged
 

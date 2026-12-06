@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — 2026-12-06
+
+Better identification of unnamed devices.
+
+- Matches Home Assistant devices from other integrations by MAC inside device identifiers and names (MQTT devices such as LinknLink eMotion), by Bluetooth MAC (+1/+2, ESP32), by Tuya/Govee LAN device id, and by a config entry's IP. Works on Home Assistant versions without `async_get_devices`.
+- Listens for Tuya LAN broadcasts (3.1/3.3/3.4) and runs a Govee LAN scan during hourly discovery.
+- Device type from open ports: ADB + Cast → TV, Android TV remote, Samsung TV, Sonos, single Cast port, printers, iOS, Tuya local, HTTP proxy.
+- Clearer fallback names: "Private MAC" for randomised addresses, "Unlisted maker" for IEEE-private vendors, maker + model when discovery knows them.
+- Device panel shows how a device was matched; trackers have an `identified_by` attribute.
+
 ## 1.0.0 — 2026-12-04
 
 First public release as **VM HomeNet Guard** (previously the private "Network Inventory" builds).
