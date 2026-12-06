@@ -101,6 +101,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def trust_all(call: ServiceCall) -> ServiceResponse:
         return {"trusted": sum(inv.trust_all() for inv in _entries(hass))}
 
+    async def identify(call: ServiceCall) -> None:
+        mac = _norm(call.data["mac"])
+        _find(hass, mac).start_identify(mac)
+
     async def scan(call: ServiceCall) -> None:
         for inv in _entries(hass):
             inv.start_scan()
@@ -118,6 +122,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "set_device", set_device, SET_DEVICE_SCHEMA)
     hass.services.async_register(DOMAIN, "trust_all", trust_all, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "scan", scan)
+    hass.services.async_register(DOMAIN, "identify", identify, vol.Schema({vol.Required("mac"): cv.string}))
     hass.services.async_register(
         DOMAIN, "send_digest", send_digest, vol.Schema({vol.Optional("period", default="day"): vol.In(["day", "week"])})
     )

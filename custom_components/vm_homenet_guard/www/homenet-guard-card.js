@@ -577,7 +577,8 @@ class HomeNetGuardCard extends HTMLElement {
       <div class="btns"><button id="save">Save</button>
         ${d.tracker_entity ? `<button class="sec" id="more">Entity</button>` : ""}
         ${(d.findings || []).some((f) => !f.acknowledged) ? `<button class="sec" id="ack">Accept risks</button>` : ""}
-        ${(d.findings || []).some((f) => f.acknowledged) ? `<button class="sec" id="unack">Un-accept</button>` : ""}</div>
+        ${(d.findings || []).some((f) => f.acknowledged) ? `<button class="sec" id="unack">Un-accept</button>` : ""}
+        ${d.ip ? `<button class="sec" id="ident" ${d.identifying ? "disabled" : ""}>${d.identifying ? "Identifying... (up to 5 min)" : d.identify ? "Identify again" : "Identify"}</button>` : ""}</div>
       <table>
         ${row("Model", [d.manufacturer, d.model].filter(Boolean).join(" "))}
         ${row("Firmware", d.firmware ? d.firmware + (d.update?.available ? ` (update to ${d.update.latest} available)` : d.update ? " (up to date)" : "") : null)}
@@ -585,8 +586,12 @@ class HomeNetGuardCard extends HTMLElement {
         ${row("Announces", (d.services || []).map((x) => x.replace(/^_/, "")).join(", "))}
         ${row("Hostname", d.hostname)}${row("Link", [LINKS[linkOf(d)], d.ssid].filter(Boolean).join(" " + DOT + " "))}
         ${row("Signal", d.rssi != null ? `${d.rssi} dBm${d.weak_signal ? " (weak)" : ""}` : null)}
+        ${row("OS", d.os)}
         ${row("First seen", fmt(d.first_seen))}${row("Last seen", fmt(d.last_seen))}
       </table>
+      ${d.identify ? `<div><b>Identify</b> <small>${esc(fmt(d.identify.time))}</small></div>
+        <div class="muted">${(d.identify.evidence || []).map(esc).join("<br>") || "Nothing answered beyond the port scan."}</div>
+        <div class="muted">All open ports: ${esc((d.identify.ports || []).join(", ") || "none")}</div>` : ""}
       <div class="sect"><span>Presence</span><span class="seg rng"><button data-r="24" class="${this._range === 24 ? "on" : ""}">24 h</button><button data-r="168" class="${this._range === 168 ? "on" : ""}">7 d</button></span></div>
       <svg class="tl" data-tl="${esc(d.tracker_entity || "")}"></svg>
       <div class="muted" id="tl-sum"></div>
@@ -606,6 +611,16 @@ class HomeNetGuardCard extends HTMLElement {
     on("more", () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: d.tracker_entity } })));
     on("ack", () => this._call("acknowledge", { mac: d.mac }));
     on("unack", () => this._call("unacknowledge", { mac: d.mac }));
+    on("ident", async () => {
+      await this._hass.callService("vm_homenet_guard", "identify", { mac: d.mac });
+      const poll = async () => {
+        await this._load();
+        const cur = (this._data?.devices || []).find((x) => x.mac === d.mac);
+        if (this._selected === d.mac) { this._panelMac = null; this._select(d.mac); }
+        if (cur?.identifying) setTimeout(poll, 5000);
+      };
+      setTimeout(poll, 1000);
+    });
     this.shadowRoot.querySelectorAll(".rng button").forEach((b) => (b.onclick = () => {
       this._range = Number(b.dataset.r);
       this._panelMac = null;

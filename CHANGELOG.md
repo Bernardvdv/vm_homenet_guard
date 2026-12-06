@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-06
+
+- **Identify** button in the device panel (and `vm_homenet_guard.identify` action): a one-off deep check of a single device, run only when pressed. Scans every TCP port with an OS fingerprint (when nmap allows), asks the device directly over mDNS, NetBIOS, SNMP (`public`) and SSDP/UPnP, and reads WLED, Shelly, Tasmota, Hue, Google Cast, Sonos and Roku info pages. Takes up to 5 minutes.
+- Results fill in name, maker, model, firmware/OS and type, and the panel lists the evidence and every open port.
+
 ## 1.1.1 — 2026-12-06
 
 - Fix setup failing with "too many values to unpack" when another integration registers 3-part device identifiers.

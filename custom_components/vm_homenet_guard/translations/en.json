@@ -113,6 +113,16 @@
       "name": "Trust all online devices",
       "description": "Mark every device connected right now as trusted."
     },
+    "identify": {
+      "name": "Identify device",
+      "description": "Deep check of one device: every port, OS fingerprint, mDNS, NetBIOS, SNMP, UPnP and device info pages. Takes up to 5 minutes.",
+      "fields": {
+        "mac": {
+          "name": "MAC address",
+          "description": "Device MAC address."
+        }
+      }
+    },
     "scan": {
       "name": "Scan network",
       "description": "Start a port scan now."

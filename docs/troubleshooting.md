@@ -24,6 +24,7 @@ Home Assistant's nmap has no script engine, so `-sV` and NSE scripts are skipped
 
 ### Lots of devices called "Espressif 1a2b", "Private MAC 9c3d" or "Unlisted maker 5f58"
 
+- Press **Identify** in the device panel for a one-off deep check (every port, OS fingerprint, mDNS, NetBIOS, SNMP, UPnP and device info pages).
 - *Espressif/Tuya/…* — the network chip maker. Add the device to Home Assistant via its own integration and the name is picked up (by MAC, MAC in its identifiers, Bluetooth MAC, Tuya/Govee LAN id, or IP). Otherwise set a name and type in the device panel; switching a suspect device off and watching which entry goes away also works.
 - *Govee* lights show up as "Shenzhen Intellirocks" or "Unlisted maker"; turn on *LAN Control* for each light in the Govee app to get its model.
 - *Private MAC* — a phone, tablet or watch using a randomised Wi-Fi address. On iPhone/Apple Watch set *Private Wi-Fi Address* to *Fixed* (or Off) for your home network so it stays one entry, then name it once.

@@ -59,6 +59,19 @@ Name priority: your name → Home Assistant name → mDNS/UPnP name → Hub name
 
 Discovery results are stored **per MAC**, so they survive IP changes.
 
+### Identify (on demand)
+
+The **Identify** button in a device's panel runs a one-off deep check of that device only:
+
+- nmap on all 65,535 TCP ports, with an OS fingerprint (`-O`) when Home Assistant's nmap supports it;
+- mDNS asked of the device itself (its `.local` name and the services it offers);
+- NetBIOS name (Windows/Samba), SNMP v1 `public` system description (often the full firmware string);
+- SSDP/UPnP description (friendly name, maker, model, firmware);
+- info pages for WLED, Shelly, Tasmota, Hue, Google Cast, Sonos and Roku when their ports are open;
+- the usual web title, server header, TLS certificate and banner probes on every open port.
+
+It takes up to 5 minutes and never runs on a schedule. What it finds overrides hourly discovery for name, maker, model, firmware, OS and type; the panel lists the evidence and all open ports. Generic names such as `espressif` are ignored.
+
 ## Presence
 
 Presence (`home`/`not_home`) comes from the Hub's host table. Trackers go unavailable when the Hub can't be reached rather than reporting stale state. History for the presence bars comes from Home Assistant's recorder.
