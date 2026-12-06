@@ -56,12 +56,14 @@ class RegistryIndex:
             # A device another integration also owns is shared with ours via its MAC: keep it.
             if dev.config_entries <= {own_entry_id} or dev.disabled_by:
                 continue
-            for kind, value in dev.connections:
-                self._conn.setdefault((kind, value.lower()), dev)
-            texts = [str(v).lower() for _, v in dev.identifiers] + [_name(dev).lower()]
-            for t in texts[:-1]:
+            # Some integrations register odd shapes (3-part identifiers, non-string values).
+            for conn in dev.connections:
+                if len(conn) >= 2 and isinstance(conn[1], str):
+                    self._conn.setdefault((conn[0], conn[1].lower()), dev)
+            idents = [str(part).lower() for ident in dev.identifiers for part in tuple(ident)[1:] if part]
+            for t in idents:
                 self._ident.setdefault(t, dev)
-            self._hay.extend((t, dev) for t in texts if t)
+            self._hay.extend((t, dev) for t in (*idents, _name(dev).lower()) if t)
             for eid in dev.config_entries:
                 by_entry.setdefault(eid, []).append(dev)
 

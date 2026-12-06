@@ -31,6 +31,7 @@ def test_match_order_and_sources():
         dev("eMotion Pro (e04b41012219)", "mqtt", identifiers={("mqtt", "lnlinkha_e04b41012219")}, name_by_user="eMotion Music Room"),
         dev("Hub Mini", "sb", connections={(dr.CONNECTION_BLUETOOTH, "c1:9e:58:b0:64:41")}),
         dev("Study Heater", "tuya", identifiers={("tuya", "bf1234567890abcdef")}),
+        dev("Legacy", "old", identifiers={("hue", "bridge", "00178812abcd")}),
         dev("Mine", OWN, connections={(dr.CONNECTION_NETWORK_MAC, "aa:bb:cc:00:00:02")}),
     ]
     entries = [
@@ -47,6 +48,7 @@ def test_match_order_and_sources():
     m = idx.match("11:22:33:44:55:66", "192.168.0.50")
     assert (m.source, m.name, m.device) == ("ip", "WLED Matrix", None)
     assert idx.match("11:22:33:44:55:66", "192.168.0.2") is None  # claimed twice
+    assert idx.match("00:17:88:12:ab:cd").name == "Legacy"  # 3-part identifier
     assert idx.match("aa:bb:cc:00:00:02") is None  # our own device
     assert idx.match("11:22:33:44:55:66", "192.168.0.1") is None  # our own entry
 

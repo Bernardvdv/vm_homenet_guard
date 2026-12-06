@@ -495,7 +495,11 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 scan_hosts[mac] = s
         dev_reg = dr.async_get(self.hass)
         area_reg = ar.async_get(self.hass)
-        index = build_index(self.hass, self.entry.entry_id)
+        try:
+            index = build_index(self.hass, self.entry.entry_id)
+        except Exception:  # identification must never stop the inventory
+            _LOGGER.exception("Matching against Home Assistant devices failed; continuing without it")
+            index = None
         ack = self.acknowledged
         metas = self.state.get("meta", {})
         disc_all = self.state.get("discovery", {})
@@ -509,7 +513,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             h, s, meta = hub_hosts.get(mac, {}), scan_hosts.get(mac, {}), metas.get(mac, {})
             ip = h.get("ip") or s.get("ip")
             disc = disc_all.get(mac, {})
-            match = index.match(mac, ip, disc.get("local_ids"))
+            match = index.match(mac, ip, disc.get("local_ids")) if index else None
             ha_dev = match.device if match else None
             own = dev_reg.async_get_device_by_identifier((DOMAIN, mac), self.entry.entry_id)
             ha_name = match.name if match else None
