@@ -26,7 +26,8 @@ def aggregate_lookups(data: list[dict[str, Any]], ip: str, top: int = 40) -> dic
     for row in data:
         if row.get("client") != ip:
             continue
-        host = (row.get("question") or {}).get("host")
+        question = row.get("question") or {}
+        host = question.get("name") or question.get("host")  # AdGuard uses "name"; "host" on older builds
         if not host:
             continue
         total += 1

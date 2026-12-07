@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 2026-12-07
+
+- Fix **Show egress** returning no domains: AdGuard labels the query-log domain field `name` (older builds used `host`); the parser now reads `name` with `host` as a fallback.
+
+
 ## 1.4.0 — 2026-12-07
 
 Per-device egress view, from AdGuard Home.

@@ -11,12 +11,13 @@ from custom_components.vm_homenet_guard.const import (
 )
 from custom_components.vm_homenet_guard.egress import aggregate_lookups
 
+# AdGuard labels the domain field "name"; older builds used "host" — both must work.
 ROWS = [
-    {"client": "192.168.0.60", "question": {"host": "tuyaeu.com"}, "time": "2026-12-07T09:00:00Z", "reason": "NotFilteredNotFound"},
-    {"client": "192.168.0.60", "question": {"host": "tuyaeu.com"}, "time": "2026-12-07T09:05:00Z", "reason": "NotFilteredNotFound"},
+    {"client": "192.168.0.60", "question": {"name": "tuyaeu.com"}, "time": "2026-12-07T09:00:00Z", "reason": "NotFilteredNotFound"},
+    {"client": "192.168.0.60", "question": {"name": "tuyaeu.com"}, "time": "2026-12-07T09:05:00Z", "reason": "NotFilteredNotFound"},
     {"client": "192.168.0.60", "question": {"host": "ads.example"}, "time": "2026-12-07T09:06:00Z", "reason": "FilteredBlackList"},
-    {"client": "192.168.0.99", "question": {"host": "other.com"}, "time": "2026-12-07T09:07:00Z", "reason": "NotFilteredNotFound"},
-    {"client": "192.168.0.60", "question": {}, "time": "2026-12-07T09:08:00Z"},  # no host, ignored
+    {"client": "192.168.0.99", "question": {"name": "other.com"}, "time": "2026-12-07T09:07:00Z", "reason": "NotFilteredNotFound"},
+    {"client": "192.168.0.60", "question": {}, "time": "2026-12-07T09:08:00Z"},  # no domain, ignored
 ]
 
 
