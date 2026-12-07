@@ -53,7 +53,7 @@ refresh: 20
 | `title` | `Network` | Card title. |
 | `height` | `600` | Height in pixels of the map, list and panels. |
 | `view` | `overview` | Tab to open on: `overview`, `map`, `list`, `internet`. |
-| `group_by` | `link` | Initial map grouping: `link` (Wi-Fi band / wired), `type` or `area` (room). |
+| `group_by` | `type` | Initial map grouping: `type`, `risk`, `area` (room), or `link` (Wi-Fi band / wired — only useful if the Hub reports per-client band). |
 | `show_offline` | `false` | Show offline devices on the map and list. |
 | `refresh` | `30` | Seconds between refreshes. |
 | `wallboard` | `false` | Dark, full-screen overview with no controls — for a wall tablet. |

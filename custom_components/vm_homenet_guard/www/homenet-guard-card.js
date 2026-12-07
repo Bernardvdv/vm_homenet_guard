@@ -47,7 +47,7 @@ class HomeNetGuardCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this._config = { height: 600, show_offline: false, refresh: 30, view: "overview", group_by: "link", wallboard: false, ...config };
+    this._config = { height: 600, show_offline: false, refresh: 30, view: "overview", group_by: "type", wallboard: false, ...config };
     if (this._config.wallboard) this._config.view = "overview";
     this._hist = new Map();
     this._pulse = new Map();
@@ -202,7 +202,7 @@ class HomeNetGuardCard extends HTMLElement {
         </div>
         <div class="bar">
           <span class="seg" id="tabs"><button data-t="overview">Overview</button><button data-t="map">Map</button><button data-t="list">List</button><button data-t="internet">Internet</button></span>
-          <span class="seg" id="group"><button data-g="link">By link</button><button data-g="type">By type</button><button data-g="area">By room</button></span>
+          <span class="seg" id="group"><button data-g="type">By type</button><button data-g="risk">By risk</button><button data-g="area">By room</button><button data-g="link">By link</button></span>
           <input type="search" placeholder="Search name, IP, vendor, port">
           <label><input type="checkbox" id="off"> offline</label>
           <button id="scan" class="sec">Scan now</button>
@@ -388,13 +388,17 @@ class HomeNetGuardCard extends HTMLElement {
 
   _groupKey(d) {
     if (this._groupBy === "area") return `a:${d.area || "No room set"}`;
-    return this._groupBy === "type" ? `t:${d.type}` : `l:${linkOf(d)}`;
+    if (this._groupBy === "risk") return `r:${d.risk || "ok"}`;
+    if (this._groupBy === "link") return `l:${linkOf(d)}`;
+    return `t:${d.type}`;
   }
 
   _groupLabel(key) {
     const [kind, v] = key.split(":");
     const pretty = { tv: "TV", iot: "IoT", hub: "Smart hubs", other: "Other / unknown" };
+    const risk = { high: "High risk", medium: "Medium risk", low: "Low risk", ok: "No findings" };
     if (kind === "a") return key.slice(2);
+    if (kind === "r") return risk[v] || v;
     return kind === "t" ? pretty[v] || v.charAt(0).toUpperCase() + v.slice(1) : LINKS[v];
   }
 
@@ -469,7 +473,8 @@ class HomeNetGuardCard extends HTMLElement {
         });
       } else {
         g.setAttribute("class", node.kind);
-        g.innerHTML = `<circle r="${node.r}"></circle><text x="${node.r + 4}" y="4">${esc(node.label)}</text>`;
+        const riskFill = node.id.startsWith("g:r:") ? RISK_COLOR[node.id.slice(4)] : null;
+        g.innerHTML = `<circle r="${node.r}"${riskFill ? ` fill="${riskFill}"` : ""}></circle><text x="${node.r + 4}" y="4">${esc(node.label)}</text>`;
       }
       this._wireDrag(g, node);
       nodeG.appendChild(g);

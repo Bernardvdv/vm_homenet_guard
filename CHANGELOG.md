@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 — 2026-12-07
+
+- Map grouping now defaults to **By type** instead of **By link**. The Virgin Hub doesn't report per-client Wi-Fi band, so "By link" collapsed every wireless device into one "Wired / other" blob; it's still available for hubs that do provide band.
+- New **By risk** map grouping (High / Medium / Low / No findings), with the cluster hubs coloured by severity — a quick security view of where the findings are.
+
+
 ## 1.4.1 — 2026-12-07
 
 - Fix **Show egress** returning no domains: AdGuard labels the query-log domain field `name` (older builds used `host`); the parser now reads `name` with `host` as a fallback.
