@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2026-12-07
+
+Per-device posture checks — how each reachable service is configured, flagged alongside the existing risk findings.
+
+- **Cleartext logins:** a login form or HTTP auth challenge served over plain HTTP (credentials sent unencrypted) → medium.
+- **Admin interfaces:** a reachable management UI (router, NAS, camera, printer, etc.) → low, informational.
+- **TLS posture:** legacy TLS (1.1 or older) and certificates expiring within 21 days → low.
+- All checks are pure analysis of the scan/probe data already collected: no logins, no payloads, nothing extra sent to the device. Probes now also record the negotiated TLS version, HTTP auth scheme and whether a page serves a password field.
+
 ## 1.2.0 — 2026-12-06
 
 - **Identify** button in the device panel (and `vm_homenet_guard.identify` action): a one-off deep check of a single device, run only when pressed. Scans every TCP port with an OS fingerprint (when nmap allows), asks the device directly over mDNS, NetBIOS, SNMP (`public`) and SSDP/UPnP, and reads WLED, Shelly, Tasmota, Hue, Google Cast, Sonos and Roku info pages. Takes up to 5 minutes.

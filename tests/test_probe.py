@@ -66,6 +66,7 @@ async def test_probes_against_local_servers(tmp_path, socket_enabled):
     assert web_p["scripts"]["http-title"] == "Portainer" and web_p["probe"]["http"]["server"] == "lighttpd/1.4.67"
     assert socks_p["scripts"]["socks-auth-info"] == "No authentication"
     assert tls_p["probe"]["cert"]["expired"] and tls_p["probe"]["cert"]["subject"] == "reo-link"
+    assert tls_p["probe"]["cert"]["tls_version"].startswith("TLS")
     assert [f[1] for f in probe.version_findings(ssh_p)] == ["high"]
     assert [f[1] for f in probe.version_findings(tls_p)] == ["low"]
     for srv, _ in servers:
@@ -81,3 +82,17 @@ def test_distro_openssh_not_flagged():
 
 async def test_unreachable_port_never_raises(socket_enabled):
     assert await probe.probe_port("127.0.0.1", {"port": 1, "service": "http", "scripts": {}}) == {}
+
+
+async def test_http_captures_auth_and_password_field(socket_enabled):
+    async def login(r, w):
+        await r.readuntil(b"\r\n\r\n")
+        w.write(b"HTTP/1.0 200 OK\r\nServer: Boa/0.94\r\nWWW-Authenticate: Basic realm=cam\r\n\r\n"
+                b'<form><input name=user><input type="password" name=pw></form>')
+        await w.drain()
+        w.close()
+
+    srv, port = await _server(login)
+    facts = await probe.probe_port("127.0.0.1", {"port": port, "service": "http", "scripts": {}})
+    assert facts["http"]["auth"] == "Basic" and facts["http"]["password_field"] is True
+    srv.close()

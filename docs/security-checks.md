@@ -7,7 +7,8 @@ VM HomeNet Guard is a **monitoring** tool: it reads, scans gently and reports. I
 | Source | What it finds |
 |---|---|
 | **Port scan** (nmap) | Which TCP ports are open on each device. |
-| **Service probes** (built in) | Web page titles and server headers, TLS certificate subject/expiry, SSH/FTP/SMTP banners, whether a SOCKS proxy accepts connections without a password. |
+| **Service probes** (built in) | Web page titles and server headers, whether a page serves a login form or HTTP auth challenge, TLS certificate subject/expiry and negotiated TLS version, SSH/FTP/SMTP banners, whether a SOCKS proxy accepts connections without a password. |
+| **Posture checks** (built in) | How a reachable service is configured: cleartext logins, legacy TLS, admin interfaces, certificates near expiry. Pure analysis of the probe data above — nothing extra is sent to the device. |
 | **Hub settings** | Port forwards, UPnP, DMZ. |
 | **Home Assistant** | Pending firmware updates (update entities on the matched device). |
 | **Shodan InternetDB** | Ports and known vulnerabilities visible on your public IP. |
@@ -47,6 +48,11 @@ VM HomeNet Guard is a **monitoring** tool: it reads, scans gently and reports. I
 | Port forward from internet | medium | Any enabled Hub port forward to the device. A port-rule finding on the **same port** goes up one level and is marked *(internet-exposed)*. |
 | DMZ host | high | The device is the Hub's DMZ target. |
 | Firmware update available | low | From the matched Home Assistant device's update entities. |
+| Login form served over plain HTTP | medium | The page on a non-TLS port contains a password field, so anything typed is sent unencrypted across the LAN. |
+| HTTP authentication over plain HTTP | medium | A non-TLS port answers with an HTTP auth challenge (Basic/Digest); credentials are sent unencrypted. |
+| Admin interface reachable | low | A management UI (router, NAS, camera, printer, etc.) answers on the device. Informational — it tells you what is exposed on the LAN. |
+| Legacy TLS | low | The service negotiated TLS 1.1 or older (or SSL). |
+| TLS certificate expires soon | low | The certificate expires within 21 days. |
 | TLS certificate expired | low | From the certificate probe. |
 | OpenSSH regreSSHion (CVE-2024-6387) | high | Only for **standalone** OpenSSH 8.5–9.7 builds. Debian/Ubuntu/RHEL/Fedora builds are skipped because they backport the fix without changing the version number — version-only matching on distro packages produces false alarms. |
 
@@ -84,7 +90,7 @@ Every 12 hours (and at start-up) your public IP is looked up on [Shodan Internet
 ## What is *not* checked
 
 - **Software versions from nmap** (`-sV`) and nmap scripts — Home Assistant's nmap build lacks the script engine. The built-in probes cover the most useful parts (banners, titles, certificates, SOCKS).
-- **Default or weak passwords** — no logins are attempted.
+- **Default or weak passwords** — no logins are attempted. The posture checks note *where* a login exists and whether it is encrypted, but never try credentials.
 - **Wi-Fi security** (WPA mode, WPS) beyond what the Hub reports.
 - **Per-device bandwidth** — the Hub API doesn't expose traffic counters.
 - **Traffic content** — nothing is sniffed or intercepted.

@@ -16,6 +16,7 @@ HTTP_PORTS = {80, 81, 443, 5000, 5001, 8000, 8008, 8080, 8081, 8123, 8443, 8888,
 TLS_PORTS = {443, 1443, 5001, 8443, 9443}
 BANNER_PORTS = {21, 22, 25, 110, 143}
 _TITLE = re.compile(rb"<title[^>]*>(.*?)</title>", re.I | re.S)
+_PASSWORD_FIELD = re.compile(rb"""<input[^>]*type=['"]?password['"]?""", re.I)
 
 
 def _ctx() -> ssl.SSLContext:
@@ -67,15 +68,22 @@ async def http(ip: str, port: int, tls: bool) -> dict[str, Any]:
             out["server"] = line.split(":", 1)[1].strip()[:80]
         elif line.lower().startswith("location:"):
             out["redirect"] = line.split(":", 1)[1].strip()[:120]
+        elif line.lower().startswith("www-authenticate:"):
+            out["auth"] = line.split(":", 1)[1].strip().split(" ", 1)[0][:20]  # scheme only
     if m := _TITLE.search(body):
         out["title"] = re.sub(r"\s+", " ", m.group(1).decode(errors="replace")).strip()[:80]
+    # A password field in the served HTML means credentials are entered here.
+    if _PASSWORD_FIELD.search(body):
+        out["password_field"] = True
     return out
 
 
 async def cert(ip: str, port: int) -> dict[str, Any] | None:
     _, writer = await _open(ip, port, tls=True)
     try:
-        der = writer.get_extra_info("ssl_object").getpeercert(binary_form=True)
+        ssl_obj = writer.get_extra_info("ssl_object")
+        der = ssl_obj.getpeercert(binary_form=True)
+        tls_version = ssl_obj.version()
     finally:
         await _close(writer)
     if not der:
@@ -89,6 +97,7 @@ async def cert(ip: str, port: int) -> dict[str, Any] | None:
         "self_signed": c.subject == c.issuer,
         "expires": expires.isoformat(),
         "expired": expires < datetime.now(UTC),
+        "tls_version": tls_version,
     }
 
 

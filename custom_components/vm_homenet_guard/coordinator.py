@@ -66,6 +66,7 @@ from .const import (
 )
 from .devicetype import guess_type
 from .identify import build_index
+from .posture import posture_findings
 from .probe import probe_hosts, version_findings
 from .risk import assess, is_randomized_mac, rank
 from .scanner import ScanError, load_oui, oui_vendor, run_scan
@@ -554,6 +555,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ports = s.get("ports", [])
             upd = self._update_info(updates.get(ha_dev.id, []) if ha_dev else [])
             extra = [(k, lvl, label, p["port"]) for p in ports for k, lvl, label in version_findings(p)]
+            extra += [f for p in ports for f in posture_findings(p)]
             if upd and upd["available"]:
                 extra.append(("fw", "low", f"Firmware update available: {upd['installed']} -> {upd['latest']}", None))
             risk, findings = assess(mac, ip, ports, hub.get("port_forwards", []), hub.get("dmz_ip"), ack, extra)
