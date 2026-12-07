@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 — 2026-12-07
+
+Per-device egress view, from AdGuard Home.
+
+- **Show egress** button in the device panel (and `vm_homenet_guard.egress` action): lists the domains a device has recently looked up, read from AdGuard Home's query log for that device's IP. Read-only — nothing is sent to the device and no traffic is intercepted.
+- New options: **AdGuard Home URL**, **username** and **password**. The button appears only when a URL is set.
+- Shows total lookups, unique domains and how many were blocked, with per-domain counts and a block marker.
+
+
 ## 1.3.0 — 2026-12-07
 
 Per-device posture checks — how each reachable service is configured, flagged alongside the existing risk findings.

@@ -186,6 +186,9 @@ class HomeNetGuardCard extends HTMLElement {
         .tlsm { width:90px; height:10px; display:inline-block; vertical-align:middle; border-radius:2px; background:var(--secondary-background-color); cursor:default; }
         .rng button { padding:2px 8px; }
         .muted { color:var(--secondary-text-color); font-size:.85em; }
+        .dom { display:flex; justify-content:space-between; gap:8px; font-size:.85em; padding:1px 0; font-family:monospace; }
+        .dom span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .dom.blk { color:var(--error-color,#d33); }
         :host([wallboard]) ha-card { background:#0b1220; color:#e6edf3; --primary-text-color:#e6edf3; --secondary-text-color:#8b98a9;
           --secondary-background-color:#151f33; --divider-color:#22304a; --card-background-color:#0b1220; }
         :host([wallboard]) .bar, :host([wallboard]) #chips { display:none !important; }
@@ -578,7 +581,8 @@ class HomeNetGuardCard extends HTMLElement {
         ${d.tracker_entity ? `<button class="sec" id="more">Entity</button>` : ""}
         ${(d.findings || []).some((f) => !f.acknowledged) ? `<button class="sec" id="ack">Accept risks</button>` : ""}
         ${(d.findings || []).some((f) => f.acknowledged) ? `<button class="sec" id="unack">Un-accept</button>` : ""}
-        ${d.ip ? `<button class="sec" id="ident" ${d.identifying ? "disabled" : ""}>${d.identifying ? "Identifying... (up to 5 min)" : d.identify ? "Identify again" : "Identify"}</button>` : ""}</div>
+        ${d.ip ? `<button class="sec" id="ident" ${d.identifying ? "disabled" : ""}>${d.identifying ? "Identifying... (up to 5 min)" : d.identify ? "Identify again" : "Identify"}</button>` : ""}
+        ${d.ip && d.adguard ? `<button class="sec" id="egress" ${d.egressing ? "disabled" : ""}>${d.egressing ? "Loading lookups..." : d.egress ? "Refresh egress" : "Show egress"}</button>` : ""}</div>
       <table>
         ${row("Model", [d.manufacturer, d.model].filter(Boolean).join(" "))}
         ${row("Firmware", d.firmware ? d.firmware + (d.update?.available ? ` (update to ${d.update.latest} available)` : d.update ? " (up to date)" : "") : null)}
@@ -592,6 +596,10 @@ class HomeNetGuardCard extends HTMLElement {
       ${d.identify ? `<div><b>Identify</b> <small>${esc(fmt(d.identify.time))}</small></div>
         <div class="muted">${(d.identify.evidence || []).map(esc).join("<br>") || "Nothing answered beyond the port scan."}</div>
         <div class="muted">All open ports: ${esc((d.identify.ports || []).join(", ") || "none")}</div>` : ""}
+      ${d.egress ? `<div><b>Egress (DNS lookups)</b> <small>${esc(fmt(d.egress.time))}</small></div>
+        ${d.egress.error ? `<div class="muted">Couldn't reach AdGuard: ${esc(d.egress.error)}</div>`
+          : `<div class="muted">${d.egress.unique || 0} domains, ${d.egress.total || 0} lookups, ${d.egress.blocked || 0} blocked</div>
+             <div>${(d.egress.domains || []).map((x) => `<div class="dom${x.blocked ? " blk" : ""}"><span>${esc(x.host)}</span><span>${x.count}${x.blocked ? " ⛔" : ""}</span></div>`).join("") || "<span class='muted'>No lookups logged for this device yet.</span>"}</div>`}` : ""}
       <div class="sect"><span>Presence</span><span class="seg rng"><button data-r="24" class="${this._range === 24 ? "on" : ""}">24 h</button><button data-r="168" class="${this._range === 168 ? "on" : ""}">7 d</button></span></div>
       <svg class="tl" data-tl="${esc(d.tracker_entity || "")}"></svg>
       <div class="muted" id="tl-sum"></div>
@@ -611,16 +619,18 @@ class HomeNetGuardCard extends HTMLElement {
     on("more", () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: d.tracker_entity } })));
     on("ack", () => this._call("acknowledge", { mac: d.mac }));
     on("unack", () => this._call("unacknowledge", { mac: d.mac }));
-    on("ident", async () => {
-      await this._hass.callService("vm_homenet_guard", "identify", { mac: d.mac });
+    const runAndPoll = async (service, busyKey) => {
+      await this._hass.callService("vm_homenet_guard", service, { mac: d.mac });
       const poll = async () => {
         await this._load();
         const cur = (this._data?.devices || []).find((x) => x.mac === d.mac);
         if (this._selected === d.mac) { this._panelMac = null; this._select(d.mac); }
-        if (cur?.identifying) setTimeout(poll, 5000);
+        if (cur?.[busyKey]) setTimeout(poll, cur.identifying ? 5000 : 1500);
       };
       setTimeout(poll, 1000);
-    });
+    };
+    on("ident", () => runAndPoll("identify", "identifying"));
+    on("egress", () => runAndPoll("egress", "egressing"));
     this.shadowRoot.querySelectorAll(".rng button").forEach((b) => (b.onclick = () => {
       this._range = Number(b.dataset.r);
       this._panelMac = null;

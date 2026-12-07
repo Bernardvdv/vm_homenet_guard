@@ -54,6 +54,13 @@ identify:
       example: "aa:bb:cc:11:22:33"
       selector:
         text:
+egress:
+  fields:
+    mac:
+      required: true
+      example: "aa:bb:cc:11:22:33"
+      selector:
+        text:
 scan:
 send_digest:
   fields:

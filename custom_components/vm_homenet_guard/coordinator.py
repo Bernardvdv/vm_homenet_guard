@@ -40,6 +40,9 @@ from liberty_global_gateway import (
 )
 
 from .const import (
+    CONF_ADGUARD_PASSWORD,
+    CONF_ADGUARD_URL,
+    CONF_ADGUARD_USERNAME,
     CONF_INTERNET_CHECK,
     CONF_NOTIFY,
     CONF_NOTIFY_SERVICE,
@@ -320,13 +323,14 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "known": {}, "scan": None, "ack": [], "meta": {}, "hub": None,
             "nmap_opts": None, "last_event_time": None, "hub_config": None,
             "log": [], "digest_last": None, "baseline_done": False,
-            "discovery": {}, "exposure": None, "deep": {},
+            "discovery": {}, "exposure": None, "deep": {}, "egress": {},
         }
         self.oui: dict[str, str] = {}
         self.hub_device_id: str | None = None
         self._hub_seen: Any = None
         self._scan_kicked = False
         self.identifying: set[str] = set()
+        self.egressing: set[str] = set()
 
     # -- lifecycle ---------------------------------------------------------------------
 
@@ -417,6 +421,42 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.exception("Identifying %s failed", mac)
         finally:
             self.identifying.discard(mac)
+            self.rebuild()
+
+    @property
+    def adguard_configured(self) -> bool:
+        return bool(_opt(self.entry, CONF_ADGUARD_URL, None))
+
+    def start_egress(self, mac: str) -> None:
+        """Pull one device's recent DNS lookups from AdGuard (button in the card)."""
+        if mac in self.egressing or not self.adguard_configured:
+            return
+        self.egressing.add(mac)
+        self.rebuild()
+        self.entry.async_create_background_task(self.hass, self._egress(mac), f"{DOMAIN} egress {mac}")
+
+    async def _egress(self, mac: str) -> None:
+        from .egress import egress
+
+        try:
+            ip = ((self.data or {}).get("devices", {}).get(mac) or {}).get("ip")
+            if not ip:
+                return
+            result = await egress(
+                async_get_clientsession(self.hass),
+                _opt(self.entry, CONF_ADGUARD_URL, ""),
+                _opt(self.entry, CONF_ADGUARD_USERNAME, ""),
+                _opt(self.entry, CONF_ADGUARD_PASSWORD, ""),
+                ip,
+            )
+            self.state.setdefault("egress", {})[mac] = {**result, "ip": ip, "time": dt_util.utcnow().isoformat()}
+            self.log("egress", f"Egress for {ip}: {result['unique']} domains, {result['blocked']} blocked", mac)
+            self._save()
+        except Exception as err:  # noqa: BLE001 - surface the reason, never crash
+            _LOGGER.warning("Egress lookup for %s failed: %s", mac, err)
+            self.state.setdefault("egress", {})[mac] = {"error": str(err)[:200], "time": dt_util.utcnow().isoformat()}
+        finally:
+            self.egressing.discard(mac)
             self.rebuild()
 
     async def async_check_exposure(self, now: Any = None) -> None:
@@ -533,6 +573,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         metas = self.state.get("meta", {})
         disc_all = self.state.get("discovery", {})
         deep_all = self.state.get("deep", {})
+        egress_all = self.state.get("egress", {})
         updates: dict[str, list[str]] = {}
         for ent in er.async_get(self.hass).entities.values():
             if ent.domain == "update" and ent.device_id and not ent.disabled_by:
@@ -600,6 +641,9 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "os": disc.get("os"),
                 "identify": {k: deep.get(k) for k in ("time", "evidence", "ports", "os", "firmware")} if deep else None,
                 "identifying": mac in self.identifying,
+                "egress": egress_all.get(mac),
+                "egressing": mac in self.egressing,
+                "adguard": self.adguard_configured,
                 "update": upd,
                 "services": disc.get("services", []),
                 "discovered": {k: v for k, v in disc.items() if k not in ("services", "seen")} or None,

@@ -59,6 +59,16 @@ data:
   finding: "3128"
 ```
 
+## `egress`
+
+List the domains one device has recently looked up, read from AdGuard Home's query log (read-only). Requires AdGuard configured in the options (see below). Results appear in the device's panel in the card.
+
+```yaml
+action: vm_homenet_guard.egress
+data:
+  mac: "aa:bb:cc:44:55:66"
+```
+
 ## `send_digest`
 
 Send the network report now (to the configured notify service, or as a Home Assistant notification).

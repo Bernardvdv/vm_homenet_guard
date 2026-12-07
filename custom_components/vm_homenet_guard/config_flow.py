@@ -25,6 +25,9 @@ from liberty_global_gateway import (
 )
 
 from .const import (
+    CONF_ADGUARD_PASSWORD,
+    CONF_ADGUARD_URL,
+    CONF_ADGUARD_USERNAME,
     CONF_DIGEST,
     CONF_DIGEST_TIME,
     CONF_INTERNET_CHECK,
@@ -124,7 +127,7 @@ class NetworkInventoryConfigFlow(ConfigFlow, domain=DOMAIN):
 class NetworkInventoryOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            for key in (CONF_SUBNET, CONF_NOTIFY_SERVICE):
+            for key in (CONF_SUBNET, CONF_NOTIFY_SERVICE, CONF_ADGUARD_URL, CONF_ADGUARD_USERNAME, CONF_ADGUARD_PASSWORD):
                 if not user_input.get(key):
                     user_input.pop(key, None)
             return self.async_create_entry(data=user_input)
@@ -148,6 +151,11 @@ class NetworkInventoryOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(CONF_DIGEST_TIME, default=DEFAULT_DIGEST_TIME): selector.TimeSelector(),
                 vol.Required(CONF_INTERNET_CHECK, default=True): bool,
+                vol.Optional(CONF_ADGUARD_URL): str,
+                vol.Optional(CONF_ADGUARD_USERNAME): str,
+                vol.Optional(CONF_ADGUARD_PASSWORD): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
             }
         )
         return self.async_show_form(

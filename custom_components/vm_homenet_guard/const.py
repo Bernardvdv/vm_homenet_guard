@@ -14,6 +14,9 @@ CONF_NOTIFY_SERVICE = "notify_service"
 CONF_DIGEST = "digest"
 CONF_INTERNET_CHECK = "internet_check"
 CONF_DIGEST_TIME = "digest_time"
+CONF_ADGUARD_URL = "adguard_url"
+CONF_ADGUARD_USERNAME = "adguard_username"
+CONF_ADGUARD_PASSWORD = "adguard_password"
 
 DEFAULT_HOST = "192.168.0.1"
 DEFAULT_SCAN_INTERVAL_HOURS = 6

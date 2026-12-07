@@ -32,6 +32,12 @@ If the password changes later, Home Assistant raises a **re-authentication** pro
 | **Network report** | `daily` | `off`, `daily` or `weekly` (Mondays). |
 | **Report time** | `08:00` | Local time the report is sent. |
 | **Check what the internet can see** | on | Sends your public IP to Shodan InternetDB every 12 hours to see which ports the internet can reach. Turn off if you'd rather nothing leaves your network. |
+| **AdGuard Home URL** | blank | e.g. `http://192.168.0.124:8080`. When set, each device panel gets a **Show egress** button that lists the domains the device has looked up, from AdGuard's query log. Blank = no egress button. |
+| **AdGuard username / password** | blank | AdGuard admin login, used for the query-log API. |
+
+### Egress (DNS lookups)
+
+With AdGuard Home as your network's DNS resolver, **Show egress** on a device reads back the domains that device has recently contacted — useful for spotting a device phoning home somewhere unexpected. It only reads AdGuard's existing log for that device's IP; nothing is sent to the device and no traffic is intercepted. Devices only appear if they actually use AdGuard for DNS (set at the Hub's DHCP, or manually on the device).
 
 Changing options reloads the integration.
 
