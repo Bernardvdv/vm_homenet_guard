@@ -22,10 +22,12 @@ VM HomeNet Guard turns your Virgin Media Hub's device list into a live, security
 | | |
 |---|---|
 | 🛡️ **Security score & fix list** | 0–100 score with a grade, every problem explained with a concrete "how to fix", one-click *accept*, *trust* or *turn UPnP off*. |
-| 🗺️ **Network map** | Force-directed map grouped **by Wi-Fi band, device type or room**, coloured by risk, pulsing when devices join or leave, links coloured by signal. |
+| 🗺️ **Network map** | Force-directed map grouped **by device type, risk, room or Wi-Fi band**, coloured by risk, pulsing when devices join or leave, links coloured by signal. |
 | 📋 **Device list** | Sortable table with maker/model, signal, open ports, risk, last seen and a 24-hour presence bar. |
-| 🔍 **Port scanning** | nmap from Home Assistant (auto-adapts to HA's stripped-down nmap) plus built-in probes for web titles, TLS certificates, SSH/FTP banners and open SOCKS proxies. |
-| 🧾 **Device identification** | Names and models from Home Assistant's own devices, mDNS/Bonjour, UPnP/SSDP and the MAC vendor database; type icons auto-guessed. |
+| 🔍 **Port scanning & posture** | nmap from Home Assistant (auto-adapts to HA's stripped-down nmap) plus built-in probes for web titles, TLS certificates, SSH/FTP banners and open SOCKS proxies — and posture checks that flag cleartext logins, legacy TLS and reachable admin interfaces. |
+| 🧾 **Device identification** | Names and models from Home Assistant's own devices (matched by MAC, device id, Bluetooth MAC or IP), mDNS/Bonjour, UPnP/SSDP, Tuya/Govee LAN discovery and the MAC vendor database; type icons auto-guessed. |
+| 🔬 **Deep identify** | One-click per-device deep scan: every TCP port, OS fingerprint, and direct mDNS / NetBIOS / SNMP / UPnP and WLED/Shelly/Hue/Cast queries — run only when you press it. |
+| 📡 **Egress visibility** | With AdGuard Home as your resolver, see the domains any device has been looking up — spot something phoning home where it shouldn't. |
 | 🔄 **Firmware awareness** | Links Home Assistant update entities to devices: "Firmware update available" counts as a finding. |
 | 🌍 **Internet exposure** | Checks your public IP against Shodan InternetDB: which ports the world can see, and known vulnerabilities. |
 | ✅ **Trust & watch** | Mark known devices as trusted; anything new is flagged. Watch important devices and get told if they drop off. |
@@ -35,13 +37,15 @@ VM HomeNet Guard turns your Virgin Media Hub's device list into a live, security
 
 ## Screenshots
 
-| Map by room, with device panel | Map by type (dark theme) |
+| Map by room, with device panel | Map by risk |
 |---|---|
-| ![Map by room](docs/images/map-by-room.png) | ![Map by type](docs/images/map-by-type-dark.png) |
-| **Device list** | **Internet & line health** |
-| ![List](docs/images/list.png) | ![Internet](docs/images/internet.png) |
-| **Device panel** | **Wallboard** |
-| ![Device panel](docs/images/device-panel.png) | ![Wallboard](docs/images/wallboard.png) |
+| ![Map by room](docs/images/map-by-room.png) | ![Map by risk](docs/images/map-by-risk.png) |
+| **Map by type (dark theme)** | **Device list** |
+| ![Map by type](docs/images/map-by-type-dark.png) | ![List](docs/images/list.png) |
+| **Device panel (with egress & identify)** | **Internet & line health** |
+| ![Device panel](docs/images/device-panel.png) | ![Internet](docs/images/internet.png) |
+| **Wallboard** | |
+| ![Wallboard](docs/images/wallboard.png) | |
 
 *Screenshots use anonymised demo data ([`docs/demo`](docs/demo)).*
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 — 2026-12-07
+
+- Fix the **By risk** map cluster hubs not showing their severity colour (an SVG `fill` precedence issue).
+- Docs refreshed for posture checks, Identify, egress and the new map groupings; demo and screenshots updated to showcase them.
+
+
 ## 1.5.0 — 2026-12-07
 
 - Map grouping now defaults to **By type** instead of **By link**. The Virgin Hub doesn't report per-client Wi-Fi band, so "By link" collapsed every wireless device into one "Wired / other" blob; it's still available for hubs that do provide band.

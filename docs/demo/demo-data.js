@@ -359,7 +359,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.0260ffef822c",
-   "risk_entity": "sensor.private_822c_network_risk"
+   "risk_entity": "sensor.private_822c_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "38:e7:c0:af:b6:d3",
@@ -423,8 +427,30 @@ window.DEMO_DATA={
     }
    ],
    "scanned": true,
-   "risk": "ok",
-   "findings": [],
+   "risk": "medium",
+   "findings": [
+    {
+     "key": "80pw",
+     "port": 80,
+     "level": "medium",
+     "label": "Login form served over plain HTTP (password sent unencrypted)",
+     "acknowledged": false
+    },
+    {
+     "key": "443tls",
+     "port": 443,
+     "level": "low",
+     "label": "Legacy TLS: TLSv1",
+     "acknowledged": false
+    },
+    {
+     "key": "443admin",
+     "port": 443,
+     "level": "low",
+     "label": "Admin interface reachable over HTTPS: IP Camera",
+     "acknowledged": false
+    }
+   ],
    "randomized_mac": false,
    "type": "camera",
    "type_guessed": false,
@@ -446,7 +472,56 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.38e7c0afb6d3",
-   "risk_entity": "sensor.hui_zhou_gaoshengda_technology_b6d3_network_risk"
+   "risk_entity": "sensor.hui_zhou_gaoshengda_technology_b6d3_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac",
+   "egress": {
+    "ip": "192.168.0.217",
+    "time": "2026-12-04T10:42:00+00:00",
+    "total": 488,
+    "unique": 14,
+    "blocked": 0,
+    "domains": [
+     {
+      "host": "a1.tuyaeu.com",
+      "count": 142,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "a2.tuyaeu.com",
+      "count": 98,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "m2.tuyaeu.com",
+      "count": 61,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "images.tuyaeu.com",
+      "count": 40,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "pool.ntp.org",
+      "count": 22,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "time.windows.com",
+      "count": 8,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     }
+    ]
+   }
   },
   {
    "mac": "d0:cf:0e:62:9a:a1",
@@ -486,7 +561,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d0cf0e629aa1",
-   "risk_entity": "sensor.sagemcom_broadband_sas_9aa1_network_risk"
+   "risk_entity": "sensor.sagemcom_broadband_sas_9aa1_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "48:e1:e9:90:22:7c",
@@ -540,7 +619,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.48e1e990227c",
-   "risk_entity": "sensor.chengdu_meross_technology_227c_network_risk"
+   "risk_entity": "sensor.chengdu_meross_technology_227c_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "d0:cf:0e:5e:7e:69",
@@ -580,7 +663,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d0cf0e5e7e69",
-   "risk_entity": "sensor.sagemcom_broadband_sas_7e69_network_risk"
+   "risk_entity": "sensor.sagemcom_broadband_sas_7e69_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "98:17:3c:fa:94:a6",
@@ -620,7 +707,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.98173cfa94a6",
-   "risk_entity": "sensor.private_94a6_network_risk"
+   "risk_entity": "sensor.private_94a6_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "identifier"
   },
   {
    "mac": "60:a4:b7:9c:75:8d",
@@ -669,7 +760,44 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.60a4b79c758d",
-   "risk_entity": "sensor.tp_link_systems_758d_network_risk"
+   "risk_entity": "sensor.tp_link_systems_758d_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac",
+   "egress": {
+    "ip": "192.168.0.58",
+    "time": "2026-12-04T10:42:00+00:00",
+    "total": 54,
+    "unique": 6,
+    "blocked": 1,
+    "domains": [
+     {
+      "host": "ds.ksettle-cloud.com",
+      "count": 28,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "mqtt.kettle-cloud.com",
+      "count": 14,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "telemetry.kettle-cloud.com",
+      "count": 9,
+      "blocked": true,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "pool.ntp.org",
+      "count": 3,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     }
+    ]
+   }
   },
   {
    "mac": "bc:24:11:de:85:e8",
@@ -718,7 +846,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.bc2411de85e8",
-   "risk_entity": "sensor.proxmox_server_solutions_gmbh_85e8_network_risk"
+   "risk_entity": "sensor.proxmox_server_solutions_gmbh_85e8_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "d0:ef:76:fc:3b:8b",
@@ -758,7 +889,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d0ef76fc3b8b",
-   "risk_entity": "sensor.espressif_3b8b_network_risk"
+   "risk_entity": "sensor.espressif_3b8b_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "54:32:04:a2:6c:ab",
@@ -798,7 +933,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.543204a26cab",
-   "risk_entity": "sensor.espressif_6cab_network_risk"
+   "risk_entity": "sensor.espressif_6cab_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "ec:2b:eb:09:f1:cd",
@@ -863,7 +1002,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.ec2beb09f1cd",
-   "risk_entity": "sensor.lounge_tv_network_risk"
+   "risk_entity": "sensor.lounge_tv_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "d4:ad:fc:7c:f8:b0",
@@ -903,7 +1046,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d4adfc7cf8b0",
-   "risk_entity": "sensor.shenzhen_intellirocks_tech_f8b0_network_risk"
+   "risk_entity": "sensor.shenzhen_intellirocks_tech_f8b0_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "bc:24:11:a6:e8:b9",
@@ -952,7 +1099,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.bc2411a6e8b9",
-   "risk_entity": "sensor.proxmox_server_solutions_gmbh_e8b9_network_risk"
+   "risk_entity": "sensor.proxmox_server_solutions_gmbh_e8b9_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "b4:e4:54:d6:8e:18",
@@ -1025,7 +1176,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.b4e454d68e18",
-   "risk_entity": "sensor.amazon_technologies_8e18_network_risk"
+   "risk_entity": "sensor.amazon_technologies_8e18_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "54:ef:44:22:b9:6f",
@@ -1065,7 +1220,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.54ef4422b96f",
-   "risk_entity": "sensor.lumi_united_technology_b96f_network_risk"
+   "risk_entity": "sensor.lumi_united_technology_b96f_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "ec:fa:bc:05:47:42",
@@ -1116,7 +1275,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.ecfabc054742",
-   "risk_entity": "sensor.espressif_4742_network_risk"
+   "risk_entity": "sensor.espressif_4742_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "e4:5f:01:ef:24:63",
@@ -1244,7 +1407,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.e45f01ef2463",
-   "risk_entity": "sensor.raspberry_pi_trading_2463_network_risk"
+   "risk_entity": "sensor.raspberry_pi_trading_2463_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "de:ad:be:ef:00:01",
@@ -1284,7 +1451,68 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.deadbeef0001",
-   "risk_entity": "sensor.galaxy_s24_network_risk"
+   "risk_entity": "sensor.galaxy_s24_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac",
+   "egress": {
+    "ip": "192.168.0.99",
+    "time": "2026-12-04T10:42:00+00:00",
+    "total": 317,
+    "unique": 110,
+    "blocked": 7,
+    "domains": [
+     {
+      "host": "slackb.com",
+      "count": 25,
+      "blocked": true,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "slack.com",
+      "count": 21,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "gateway.icloud.com",
+      "count": 15,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "firebaselogging.googleapis.com",
+      "count": 12,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "app-measurement.com",
+      "count": 9,
+      "blocked": true,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "graph.facebook.com",
+      "count": 7,
+      "blocked": true,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "api.weather.com",
+      "count": 6,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "push.apple.com",
+      "count": 5,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     }
+    ]
+   }
   },
   {
    "mac": "48:d6:d5:11:d4:18",
@@ -1369,7 +1597,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.48d6d511d418",
-   "risk_entity": "sensor.google_d418_network_risk"
+   "risk_entity": "sensor.google_d418_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "d0:c9:07:d6:cf:f0",
@@ -1409,7 +1640,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d0c907d6cff0",
-   "risk_entity": "sensor.private_cff0_network_risk"
+   "risk_entity": "sensor.private_cff0_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "d0:c9:07:e5:3d:79",
@@ -1449,7 +1684,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d0c907e53d79",
-   "risk_entity": "sensor.private_3d79_network_risk"
+   "risk_entity": "sensor.private_3d79_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "d4:ad:fc:be:30:43",
@@ -1489,7 +1728,23 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d4adfcbe3043",
-   "risk_entity": "sensor.shenzhen_intellirocks_tech_3043_network_risk"
+   "risk_entity": "sensor.shenzhen_intellirocks_tech_3043_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identify": {
+    "time": "2026-12-04T10:46:00+00:00",
+    "os": null,
+    "firmware": "WLED 0.15.0",
+    "ports": [
+     "80/http"
+    ],
+    "evidence": [
+     "WLED 0.15.0 on esp32",
+     "mDNS name: wled-tvbacklight.local",
+     "mDNS services: _wled._tcp, _http._tcp"
+    ]
+   }
   },
   {
    "mac": "48:e1:e9:82:c3:ba",
@@ -1538,7 +1793,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.48e1e982c3ba",
-   "risk_entity": "sensor.chengdu_meross_technology_c3ba_network_risk"
+   "risk_entity": "sensor.chengdu_meross_technology_c3ba_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "b8:85:84:31:3b:a3",
@@ -1590,6 +1849,13 @@ window.DEMO_DATA={
      "acknowledged": false
     },
     {
+     "key": "80admin",
+     "port": 80,
+     "level": "low",
+     "label": "Admin interface reachable over HTTP: Synology DiskStation",
+     "acknowledged": false
+    },
+    {
      "key": "111",
      "port": 111,
      "level": "low",
@@ -1618,7 +1884,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.b88584313ba3",
-   "risk_entity": "sensor.dell_3ba3_network_risk"
+   "risk_entity": "sensor.dell_3ba3_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "14:c1:4e:01:5c:a3",
@@ -1703,7 +1973,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.14c14e015ca3",
-   "risk_entity": "sensor.google_5ca3_network_risk"
+   "risk_entity": "sensor.google_5ca3_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "54:32:04:76:04:ef",
@@ -1743,7 +2017,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.5432047604ef",
-   "risk_entity": "sensor.espressif_04ef_network_risk"
+   "risk_entity": "sensor.espressif_04ef_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "ec:71:db:13:20:1d",
@@ -1846,7 +2124,28 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.ec71db13201d",
-   "risk_entity": "sensor.reolink_innovation_limited_201d_network_risk"
+   "risk_entity": "sensor.reolink_innovation_limited_201d_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identify": {
+    "time": "2026-12-04T10:45:00+00:00",
+    "os": "Linux 3.x (embedded) (92%)",
+    "firmware": null,
+    "ports": [
+     "80/http",
+     "554/rtsp",
+     "8000/http-alt",
+     "9000/cslistener"
+    ],
+    "evidence": [
+     "Web page on 80: IP Camera Login",
+     "Web server on 80: Boa/0.94.14rc21",
+     "RTSP on 554: streaming",
+     "mDNS name: ipcam-201d.local",
+     "SNMP: not available"
+    ]
+   }
   },
   {
    "mac": "5c:aa:fd:43:c9:58",
@@ -1895,7 +2194,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.5caafd43c958",
-   "risk_entity": "sensor.sonos_c958_network_risk"
+   "risk_entity": "sensor.sonos_c958_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "80:f1:b2:18:e5:4f",
@@ -1935,7 +2237,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.80f1b218e54f",
-   "risk_entity": "sensor.espressif_e54f_network_risk"
+   "risk_entity": "sensor.espressif_e54f_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "48:e1:e9:90:66:f2",
@@ -1984,7 +2290,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.48e1e99066f2",
-   "risk_entity": "sensor.chengdu_meross_technology_66f2_network_risk"
+   "risk_entity": "sensor.chengdu_meross_technology_66f2_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "aa:bb:cc:00:00:01",
@@ -2064,7 +2374,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.aabbcc000001",
-   "risk_entity": "sensor.office_mbp_network_risk"
+   "risk_entity": "sensor.office_mbp_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "ip"
   },
   {
    "mac": "d0:c9:07:51:66:3e",
@@ -2104,7 +2418,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d0c90751663e",
-   "risk_entity": "sensor.private_663e_network_risk"
+   "risk_entity": "sensor.private_663e_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "1c:90:ff:88:6b:5f",
@@ -2153,7 +2470,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.1c90ff886b5f",
-   "risk_entity": "sensor.tuya_smart_6b5f_network_risk"
+   "risk_entity": "sensor.tuya_smart_6b5f_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "30:de:4b:7a:16:38",
@@ -2202,7 +2522,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.30de4b7a1638",
-   "risk_entity": "sensor.tp_link_systems_1638_network_risk"
+   "risk_entity": "sensor.tp_link_systems_1638_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "88:57:1d:98:0c:a7",
@@ -2251,7 +2575,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.88571d980ca7",
-   "risk_entity": "sensor.seongji_industry_company_0ca7_network_risk"
+   "risk_entity": "sensor.seongji_industry_company_0ca7_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "9c:9e:6e:48:65:6b",
@@ -2291,7 +2619,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.9c9e6e48656b",
-   "risk_entity": "sensor.espressif_656b_network_risk"
+   "risk_entity": "sensor.espressif_656b_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "54:32:04:68:31:7c",
@@ -2331,7 +2663,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.54320468317c",
-   "risk_entity": "sensor.espressif_317c_network_risk"
+   "risk_entity": "sensor.espressif_317c_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "94:b9:7e:95:ec:a2",
@@ -2380,7 +2716,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.94b97e95eca2",
-   "risk_entity": "sensor.espressif_eca2_network_risk"
+   "risk_entity": "sensor.espressif_eca2_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "0c:91:60:8e:c8:23",
@@ -2420,7 +2760,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.0c91608ec823",
-   "risk_entity": "sensor.hui_zhou_gaoshengda_technology_c823_network_risk"
+   "risk_entity": "sensor.hui_zhou_gaoshengda_technology_c823_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "2c:cf:67:bf:0c:c6",
@@ -2505,7 +2848,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.2ccf67bf0cc6",
-   "risk_entity": "sensor.raspberry_pi_trading_0cc6_network_risk"
+   "risk_entity": "sensor.raspberry_pi_trading_0cc6_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "00:1c:2b:b1:6c:85",
@@ -2545,7 +2892,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.001c2bb16c85",
-   "risk_entity": "sensor.hive_6c85_network_risk"
+   "risk_entity": "sensor.hive_6c85_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "e0:4b:41:c4:e3:87",
@@ -2585,7 +2936,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.e04b41c4e387",
-   "risk_entity": "sensor.hangzhou_beilian_low_carbon_technology_e387_network_risk"
+   "risk_entity": "sensor.hangzhou_beilian_low_carbon_technology_e387_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "2c:fb:0f:61:e3:f0",
@@ -2625,7 +2980,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.2cfb0f61e3f0",
-   "risk_entity": "sensor.sagemcom_broadband_sas_e3f0_network_risk"
+   "risk_entity": "sensor.sagemcom_broadband_sas_e3f0_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "d8:8c:79:61:b9:3a",
@@ -2718,7 +3077,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d88c7961b93a",
-   "risk_entity": "sensor.google_b93a_network_risk"
+   "risk_entity": "sensor.google_b93a_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "48:e7:29:1b:01:e9",
@@ -2769,7 +3132,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.48e7291b01e9",
-   "risk_entity": "sensor.espressif_01e9_network_risk"
+   "risk_entity": "sensor.espressif_01e9_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "44:17:93:8e:5f:09",
@@ -2809,7 +3176,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.4417938e5f09",
-   "risk_entity": "sensor.espressif_5f09_network_risk"
+   "risk_entity": "sensor.espressif_5f09_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "60:a4:b7:8f:25:4c",
@@ -2858,7 +3228,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.60a4b78f254c",
-   "risk_entity": "sensor.tp_link_systems_254c_network_risk"
+   "risk_entity": "sensor.tp_link_systems_254c_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "fc:01:7c:9b:14:35",
@@ -2898,7 +3272,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.fc017c9b1435",
-   "risk_entity": "sensor.hon_hai_precision_ind_1435_network_risk"
+   "risk_entity": "sensor.hon_hai_precision_ind_1435_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "10:d5:61:29:81:f0",
@@ -2947,7 +3324,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.10d5612981f0",
-   "risk_entity": "sensor.tuya_smart_81f0_network_risk"
+   "risk_entity": "sensor.tuya_smart_81f0_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "e4:65:b8:77:7f:26",
@@ -2987,7 +3368,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.e465b8777f26",
-   "risk_entity": "sensor.espressif_7f26_network_risk"
+   "risk_entity": "sensor.espressif_7f26_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "bc:fd:0c:4d:e9:75",
@@ -3031,8 +3416,16 @@ window.DEMO_DATA={
     }
    ],
    "scanned": true,
-   "risk": "ok",
-   "findings": [],
+   "risk": "medium",
+   "findings": [
+    {
+     "key": "80auth",
+     "port": 80,
+     "level": "medium",
+     "label": "HTTP Basic authentication over plain HTTP (credentials sent unencrypted)",
+     "acknowledged": false
+    }
+   ],
    "randomized_mac": false,
    "type": "camera",
    "type_guessed": false,
@@ -3054,7 +3447,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.bcfd0c4de975",
-   "risk_entity": "sensor.shenzhen_phaten_tech_e975_network_risk"
+   "risk_entity": "sensor.shenzhen_phaten_tech_e975_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "20:f8:3b:d6:c6:a0",
@@ -3099,7 +3495,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.20f83bd6c6a0",
-   "risk_entity": "sensor.nabu_casa_c6a0_network_risk"
+   "risk_entity": "sensor.nabu_casa_c6a0_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "cc:8d:a2:55:db:83",
@@ -3139,7 +3539,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.cc8da255db83",
-   "risk_entity": "sensor.espressif_db83_network_risk"
+   "risk_entity": "sensor.espressif_db83_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "ac:41:6a:4a:2a:18",
@@ -3211,7 +3615,71 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.ac416a4a2a18",
-   "risk_entity": "sensor.unknown_2a18_network_risk"
+   "risk_entity": "sensor.unknown_2a18_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "egress": {
+    "ip": "192.168.0.40",
+    "time": "2026-12-04T10:42:00+00:00",
+    "total": 291,
+    "unique": 18,
+    "blocked": 4,
+    "domains": [
+     {
+      "host": "device-metrics-us.amazon.com",
+      "count": 63,
+      "blocked": true,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "softwareupdates.amazon.com",
+      "count": 41,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "api.amazon.com",
+      "count": 33,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "det-ta-g7g.amazon.com",
+      "count": 22,
+      "blocked": true,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "pindorama.amazon.com",
+      "count": 14,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     },
+     {
+      "host": "ntp-g7g.amazon.com",
+      "count": 9,
+      "blocked": false,
+      "last": "2026-12-04T10:41:00+00:00"
+     }
+    ]
+   },
+   "identify": {
+    "time": "2026-12-04T10:45:00+00:00",
+    "os": "Linux (embedded)",
+    "firmware": null,
+    "ports": [
+     "1080/socks",
+     "8009/ajp13",
+     "55443/unknown"
+    ],
+    "evidence": [
+     "Google Cast: Echo Dot (Amazon)",
+     "mDNS services: _googlecast._tcp, _amzn-wplay._tcp",
+     "Unauthenticated SOCKS proxy on 1080",
+     "No SNMP/UPnP response"
+    ]
+   }
   },
   {
    "mac": "b0:4a:39:14:a8:bd",
@@ -3251,7 +3719,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.b04a3914a8bd",
-   "risk_entity": "sensor.beijing_roborock_technology_a8bd_network_risk"
+   "risk_entity": "sensor.beijing_roborock_technology_a8bd_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   },
   {
    "mac": "c8:c9:a3:b5:53:cd",
@@ -3291,7 +3762,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.c8c9a3b553cd",
-   "risk_entity": "sensor.espressif_53cd_network_risk"
+   "risk_entity": "sensor.espressif_53cd_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "e0:4b:41:a2:83:8d",
@@ -3331,7 +3806,11 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.e04b41a2838d",
-   "risk_entity": "sensor.hangzhou_beilian_low_carbon_technology_838d_network_risk"
+   "risk_entity": "sensor.hangzhou_beilian_low_carbon_technology_838d_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false,
+   "identified_by": "mac"
   },
   {
    "mac": "d8:33:b7:11:33:85",
@@ -3371,7 +3850,10 @@ window.DEMO_DATA={
    "offline_since": null,
    "offline_alert": false,
    "tracker_entity": "device_tracker.d833b7113385",
-   "risk_entity": "sensor.sagemcom_broadband_sas_3385_network_risk"
+   "risk_entity": "sensor.sagemcom_broadband_sas_3385_network_risk",
+   "adguard": true,
+   "egressing": false,
+   "identifying": false
   }
  ]
-};
+}

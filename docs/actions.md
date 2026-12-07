@@ -59,6 +59,16 @@ data:
   finding: "3128"
 ```
 
+## `identify`
+
+Run a one-off deep identification of a single device: every TCP port, an OS fingerprint (when the Hub's nmap supports it), and direct queries over mDNS, NetBIOS, SNMP and SSDP/UPnP, plus WLED/Shelly/Tasmota/Hue/Cast/Sonos/Roku info pages. Takes up to 5 minutes. Results (name, maker, model, firmware, OS, type and the evidence) appear in the device's panel. Read-only — it never logs in or sends payloads.
+
+```yaml
+action: vm_homenet_guard.identify
+data:
+  mac: "aa:bb:cc:44:55:66"
+```
+
 ## `egress`
 
 List the domains one device has recently looked up, read from AdGuard Home's query log (read-only). Requires AdGuard configured in the options (see below). Results appear in the device's panel in the card.

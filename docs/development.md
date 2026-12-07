@@ -7,8 +7,12 @@ custom_components/vm_homenet_guard/
 ├── __init__.py        setup, actions, websocket API (vm_homenet_guard/devices), card registration, report schedule
 ├── coordinator.py     HubCoordinator (Hub API), ScanCoordinator (nmap + probes), InventoryCoordinator (merge, history, alerts)
 ├── scanner.py         nmap runner with capability fallback, XML parser, MAC vendor lookup        (no HA imports)
-├── probe.py           service probes: HTTP title/server, TLS cert, banners, SOCKS; version checks (no HA imports)
-├── discovery.py       mDNS + SSDP via Home Assistant's listeners; Shodan InternetDB lookup
+├── probe.py           service probes: HTTP title/server/auth, TLS cert + version, banners, SOCKS (no HA imports)
+├── posture.py         per-device posture checks (cleartext logins, legacy TLS, admin UIs)          (no HA imports)
+├── discovery.py       mDNS + SSDP + Tuya/Govee LAN discovery; Shodan InternetDB lookup
+├── identify.py        matches hosts to existing Home Assistant devices (MAC, identifiers, IP)      (no HA imports)
+├── deep.py            on-demand deep identify: full port scan, OS fingerprint, mDNS/NetBIOS/SNMP/UPnP, device APIs
+├── egress.py          reads a device's DNS lookups from AdGuard Home's query log                   (no HA imports)
 ├── risk.py            per-device findings and risk level                                          (no HA imports)
 ├── score.py           security score, fix list and remediation text                               (no HA imports)
 ├── devicetype.py      device type guessing and icons                                              (no HA imports)

@@ -40,6 +40,7 @@ async def main() -> None:
 
         await shot("overview", "?view=overview", expand_fix)
         await shot("map-by-link", "?view=map&group=link", wait=4000)
+        await shot("map-by-risk", "?view=map&group=risk", wait=4000)
         await shot("map-by-room", "?view=map&group=area", open_panel, wait=4000)
         await shot("map-by-type-dark", "?view=map&group=type&dark=1", wait=4000)
         await shot("list", "?view=list")

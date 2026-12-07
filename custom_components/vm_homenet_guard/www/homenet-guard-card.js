@@ -474,7 +474,7 @@ class HomeNetGuardCard extends HTMLElement {
       } else {
         g.setAttribute("class", node.kind);
         const riskFill = node.id.startsWith("g:r:") ? RISK_COLOR[node.id.slice(4)] : null;
-        g.innerHTML = `<circle r="${node.r}"${riskFill ? ` fill="${riskFill}"` : ""}></circle><text x="${node.r + 4}" y="4">${esc(node.label)}</text>`;
+        g.innerHTML = `<circle r="${node.r}"${riskFill ? ` style="fill:${riskFill}"` : ""}></circle><text x="${node.r + 4}" y="4">${esc(node.label)}</text>`;
       }
       this._wireDrag(g, node);
       nodeG.appendChild(g);

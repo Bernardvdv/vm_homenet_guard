@@ -29,7 +29,7 @@ function fakeHistory(ids, start) {
 }
 const card = document.createElement("homenet-guard-card");
 card.setConfig({ title: "Network", height: Number(params.get("h") || 620), view: params.get("view") || "overview",
-  group_by: params.get("group") || "link", wallboard: !!params.get("wallboard") });
+  group_by: params.get("group") || "type", wallboard: !!params.get("wallboard") });
 document.body.appendChild(card);
 card.hass = {
   states: { "sensor.speedtest_download": { state: "1104.3", attributes: { friendly_name: "SpeedTest Download", unit_of_measurement: "Mbit/s" } } },

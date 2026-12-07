@@ -102,7 +102,7 @@ Always visible: online / high / medium / untrusted counts, the tabs, **Scan now*
 
 ![Map by room](images/map-by-room.png)
 
-- **By link / By type / By room** groupings. Rooms come from Home Assistant areas.
+- **By type / By risk / By room / By link** groupings (defaults to *By type*). Rooms come from Home Assistant areas; *By risk* clusters devices by finding severity with the cluster hubs coloured by risk. *By link* groups by Wi-Fi band (2.4 / 5 / 6 GHz) or wired, and only works if the Hub reports per-client band — some hubs (including many Virgin Media Hubs) don't, in which case everything wireless falls under "Wired / other".
 - Node colour = risk (green ok, blue low, orange medium, red high). Size grows with open ports. Icon = device type.
 - **Dashed glowing ring** = untrusted. **Hollow dashed** = offline. **Pulse** = just joined or left.
 - In *By link*, links are coloured and thickened by Wi-Fi signal (green > −60 dBm, orange > −72, red weaker).
@@ -120,12 +120,14 @@ Sortable columns (click a header): name (with *untrusted*, *watched*, *update* t
 
 ![Device panel](images/device-panel.png)
 
-- Risk, online/offline (with "offline since"), whether it's matched to a Home Assistant device.
+- Risk, online/offline (with "offline since"), whether it's matched to a Home Assistant device (and how it was matched — same MAC, MAC in device id, Bluetooth MAC, LAN device id or same IP).
 - **Edit**: name, type, trusted, watch + minutes → **Save**.
 - **Entity** opens the presence tracker; **Accept risks** / **Un-accept**.
+- **Identify** — runs the on-demand deep scan (see [`identify` action](actions.md#identify)); when it finishes, the panel lists the OS, all open ports and the evidence gathered.
+- **Show egress** — appears when AdGuard Home is configured in the options; lists the domains this device has recently looked up (total, unique, blocked), with blocked ones flagged. See [`egress` action](actions.md#egress).
 - Model, firmware (with pending update), IP, MAC (marks private/randomised addresses), network-chip vendor, mDNS services it announces, link and signal, first and last seen.
 - **Presence** bar for 24 h or 7 d with "online X %, dropped off N times".
-- **Findings** and **open ports** with probe details: product/version banner, web page title, server header, certificate subject and expiry, open-SOCKS result.
+- **Findings** and **open ports** with probe details: product/version banner, web page title, server header, certificate subject and expiry, open-SOCKS result. Findings include posture checks (cleartext logins, legacy TLS, reachable admin interfaces) — see [Security checks](security-checks.md).
 
 ## Internet tab
 

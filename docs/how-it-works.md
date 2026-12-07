@@ -72,6 +72,10 @@ The **Identify** button in a device's panel runs a one-off deep check of that de
 
 It takes up to 5 minutes and never runs on a schedule. What it finds overrides hourly discovery for name, maker, model, firmware, OS and type; the panel lists the evidence and all open ports. Generic names such as `espressif` are ignored.
 
+## Egress (DNS lookups)
+
+If you run [AdGuard Home](configuration.md#egress-dns-lookups) as your network's DNS resolver and point the integration at it (options → AdGuard Home URL + credentials), the **Show egress** button on a device reads back the domains that device has recently looked up, straight from AdGuard's query log for its IP. It's a single read-only API call — nothing is sent to the device and no traffic is intercepted. A device only appears if it actually uses AdGuard for DNS (set at the Hub's DHCP, or manually on the device), and encrypted-DNS features such as iCloud Private Relay bypass it.
+
 ## Presence
 
 Presence (`home`/`not_home`) comes from the Hub's host table. Trackers go unavailable when the Hub can't be reached rather than reporting stale state. History for the presence bars comes from Home Assistant's recorder.
@@ -84,14 +88,14 @@ Everything the integration learns is kept in `/config/.storage/vm_homenet_guard.
 - your per-device settings and accepted findings
 - the last port scan and the nmap options that work
 - the last Hub snapshot (for fast start-up)
-- discovery results, the last exposure check
+- discovery results, the last exposure check, the last deep-identify and egress results per device
 - the activity log (last 300 entries), last report time, Hub settings/event-log baselines
 
 Diagnostics (*Settings → Devices & services → VM HomeNet Guard → ⋮ → Download diagnostics*) include all of this with the password redacted.
 
 ## Privacy
 
-- All polling, scanning and discovery stay on your LAN.
-- The **only** outbound request is your public IP to `internetdb.shodan.io` every 12 hours — turn off *Check what the internet can see* to stop it.
-- No telemetry, no cloud account, no traffic inspection.
-- The Hub password lives in the config entry (Home Assistant's standard credential storage).
+- All polling, scanning, discovery and the AdGuard egress read stay on your LAN.
+- The **only** outbound (internet) request is your public IP to `internetdb.shodan.io` every 12 hours — turn off *Check what the internet can see* to stop it.
+- No telemetry, no cloud account, no traffic inspection — egress reads AdGuard's own DNS log, it does not sniff packets.
+- The Hub password, and the AdGuard credentials if set, live in the config entry (Home Assistant's standard credential storage).
