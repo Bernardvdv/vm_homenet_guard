@@ -9,13 +9,16 @@ from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 
 from . import NetworkInventoryConfigEntry
+from .const import CONF_ADGUARD_PASSWORD, CONF_ADGUARD_USERNAME
+
+REDACT = {CONF_PASSWORD, CONF_ADGUARD_PASSWORD, CONF_ADGUARD_USERNAME}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: NetworkInventoryConfigEntry) -> dict[str, Any]:
     inv = entry.runtime_data
     return {
-        "entry": async_redact_data(dict(entry.data), {CONF_PASSWORD}),
-        "options": dict(entry.options),
+        "entry": async_redact_data(dict(entry.data), REDACT),
+        "options": async_redact_data(dict(entry.options), REDACT),
         "subnet": inv.subnet(),
         "oui_entries": len(inv.oui),
         "hub": (inv.data or {}).get("hub"),

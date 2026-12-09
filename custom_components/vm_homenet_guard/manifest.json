@@ -20,5 +20,15 @@
   "requirements": [
     "liberty-global-gateway==2.0.1"
   ],
-  "version": "1.5.1"
+  "ssdp": [
+    {
+      "manufacturer": "Sagemcom",
+      "deviceType": "urn:schemas-upnp-org:device:InternetGatewayDevice:2"
+    },
+    {
+      "manufacturer": "Sagemcom",
+      "deviceType": "urn:schemas-upnp-org:device:InternetGatewayDevice:1"
+    }
+  ],
+  "version": "1.6.0"
 }

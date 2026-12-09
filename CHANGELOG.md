@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — 2026-12-07
+
+Attractiveness / adoption release.
+
+- **Egress alerts:** optional hourly egress watch raises `vm_homenet_guard_new_egress` when a device contacts a brand-new domain, and flags AdGuard-blocked lookups as a finding. Turn on *Watch egress* in the options.
+- **Repairs:** cleartext-login findings now surface as Home Assistant Repairs issues.
+- **Discovery:** the Virgin Media / Sagemcom Hub is auto-discovered over SSDP, so setup is one click + password.
+- **Blueprints:** ready-made *New device alert* and *New egress domain alert* automation blueprints, plus an example dashboard (`docs/example-dashboard.yaml`).
+- **CI:** hassfest + HACS validation and a pytest/ruff workflow under `.github/workflows`.
+- **Brand assets:** shield logo/icon in `brand/` with home-assistant/brands submission steps (`docs/brand-submission.md`).
+- **Fix:** diagnostics no longer include the AdGuard credentials (now redacted).
+
+
 ## 1.5.1 — 2026-12-07
 
 - Fix the **By risk** map cluster hubs not showing their severity colour (an SVG `fill` precedence issue).

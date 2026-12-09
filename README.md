@@ -4,6 +4,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/Bernardvdv/vm_homenet_guard/actions/workflows/validate.yml/badge.svg)](https://github.com/Bernardvdv/vm_homenet_guard/actions/workflows/validate.yml)
+[![Tests](https://github.com/Bernardvdv/vm_homenet_guard/actions/workflows/tests.yml/badge.svg)](https://github.com/Bernardvdv/vm_homenet_guard/actions/workflows/tests.yml)
 ![Home Assistant 2026.10+](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -27,7 +28,8 @@ VM HomeNet Guard turns your Virgin Media Hub's device list into a live, security
 | 🔍 **Port scanning & posture** | nmap from Home Assistant (auto-adapts to HA's stripped-down nmap) plus built-in probes for web titles, TLS certificates, SSH/FTP banners and open SOCKS proxies — and posture checks that flag cleartext logins, legacy TLS and reachable admin interfaces. |
 | 🧾 **Device identification** | Names and models from Home Assistant's own devices (matched by MAC, device id, Bluetooth MAC or IP), mDNS/Bonjour, UPnP/SSDP, Tuya/Govee LAN discovery and the MAC vendor database; type icons auto-guessed. |
 | 🔬 **Deep identify** | One-click per-device deep scan: every TCP port, OS fingerprint, and direct mDNS / NetBIOS / SNMP / UPnP and WLED/Shelly/Hue/Cast queries — run only when you press it. |
-| 📡 **Egress visibility** | With AdGuard Home as your resolver, see the domains any device has been looking up — spot something phoning home where it shouldn't. |
+| 📡 **Egress visibility & alerts** | With AdGuard Home as your resolver, see the domains any device has been looking up — and optionally get alerted when a device contacts a brand-new domain or a blocked one. |
+| 🔔 **Change alerts & Repairs** | Fires events (and optional notifications) for new devices, new open ports, risk increases, Hub config changes and failed Hub logins; raises Home Assistant Repairs for cleartext logins. Ready-made automation blueprints included. |
 | 🔄 **Firmware awareness** | Links Home Assistant update entities to devices: "Firmware update available" counts as a finding. |
 | 🌍 **Internet exposure** | Checks your public IP against Shodan InternetDB: which ports the world can see, and known vulnerabilities. |
 | ✅ **Trust & watch** | Mark known devices as trusted; anything new is flagged. Watch important devices and get told if they drop off. |

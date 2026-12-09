@@ -1,0 +1,38 @@
+blueprint:
+  name: VM HomeNet Guard - New device alert
+  description: >
+    Notify when VM HomeNet Guard sees a new, untrusted device join your network.
+  domain: automation
+  author: Bernardvdv
+  input:
+    notify_service:
+      name: Notify service
+      description: The notify service to send to, e.g. notify.mobile_app_phone.
+      selector:
+        text:
+    only_untrusted:
+      name: Only untrusted devices
+      description: Skip devices you've already marked as trusted.
+      default: true
+      selector:
+        boolean:
+
+trigger:
+  - platform: event
+    event_type: vm_homenet_guard_new_device
+
+variables:
+  only_untrusted: !input only_untrusted
+
+condition:
+  - condition: template
+    value_template: "{{ not only_untrusted or not trigger.event.data.trusted }}"
+
+action:
+  - service: !input notify_service
+    data:
+      title: New device on your network
+      message: >-
+        {{ trigger.event.data.name }} ({{ trigger.event.data.ip }}) -
+        {{ trigger.event.data.vendor or 'unknown vendor' }} - {{ trigger.event.data.mac }}
+mode: queued

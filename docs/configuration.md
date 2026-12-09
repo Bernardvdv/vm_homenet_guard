@@ -34,6 +34,7 @@ If the password changes later, Home Assistant raises a **re-authentication** pro
 | **Check what the internet can see** | on | Sends your public IP to Shodan InternetDB every 12 hours to see which ports the internet can reach. Turn off if you'd rather nothing leaves your network. |
 | **AdGuard Home URL** | blank | e.g. `http://192.168.0.124:8080`. When set, each device panel gets a **Show egress** button that lists the domains the device has looked up, from AdGuard's query log. Blank = no egress button. |
 | **AdGuard username / password** | blank | AdGuard admin login, used for the query-log API. |
+| **Watch egress** | off | When on (and AdGuard set), checks each connected device's lookups hourly and fires `vm_homenet_guard_new_egress` the first time a device contacts a new domain; domains AdGuard blocked are flagged as a low finding. The first check per device just records a baseline. |
 
 ### Egress (DNS lookups)
 

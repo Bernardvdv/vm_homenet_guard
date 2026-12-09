@@ -1,0 +1,25 @@
+blueprint:
+  name: VM HomeNet Guard - New egress domain alert
+  description: >
+    Notify when a device starts contacting a domain it has never looked up before.
+    Requires AdGuard egress watch enabled in the integration options.
+  domain: automation
+  author: Bernardvdv
+  input:
+    notify_service:
+      name: Notify service
+      selector:
+        text:
+
+trigger:
+  - platform: event
+    event_type: vm_homenet_guard_new_egress
+
+action:
+  - service: !input notify_service
+    data:
+      title: Device contacting a new domain
+      message: >-
+        {{ trigger.event.data.name }} ({{ trigger.event.data.ip }}) looked up:
+        {{ trigger.event.data.new_domains | join(', ') }}
+mode: queued

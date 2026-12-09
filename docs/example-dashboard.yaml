@@ -1,0 +1,32 @@
+# VM HomeNet Guard - example dashboard view.
+# Settings -> Dashboards -> (your dashboard) -> Edit -> raw configuration editor,
+# then paste this under `views:`. Adjust entity IDs to match your Hub.
+title: Network
+path: network
+icon: mdi:shield-home
+cards:
+  - type: custom:homenet-guard-card
+    height: 640
+    view: overview
+
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: entity
+        entity: sensor.virgin_media_hub_f3896lg_connected_devices
+        name: Connected
+        icon: mdi:lan-connect
+      - type: entity
+        entity: sensor.virgin_media_hub_f3896lg_high_risk_devices
+        name: High risk
+        icon: mdi:alert
+      - type: entity
+        entity: sensor.virgin_media_hub_f3896lg_untrusted_devices_online
+        name: Untrusted online
+        icon: mdi:help-network
+
+  - type: custom:homenet-guard-card
+    height: 560
+    view: map
+    group_by: risk

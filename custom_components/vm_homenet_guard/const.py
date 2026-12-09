@@ -17,6 +17,8 @@ CONF_DIGEST_TIME = "digest_time"
 CONF_ADGUARD_URL = "adguard_url"
 CONF_ADGUARD_USERNAME = "adguard_username"
 CONF_ADGUARD_PASSWORD = "adguard_password"
+CONF_EGRESS_WATCH = "egress_watch"
+DEFAULT_EGRESS_WATCH = False
 
 DEFAULT_HOST = "192.168.0.1"
 DEFAULT_SCAN_INTERVAL_HOURS = 6
@@ -38,6 +40,7 @@ EVENT_DEVICE_OFFLINE = f"{DOMAIN}_device_offline"
 EVENT_DEVICE_ONLINE = f"{DOMAIN}_device_online"
 EVENT_HUB_CONFIG_CHANGED = f"{DOMAIN}_hub_config_changed"
 EVENT_HUB_LOGIN_FAILED = f"{DOMAIN}_hub_login_failed"
+EVENT_NEW_EGRESS = f"{DOMAIN}_new_egress"
 
 SIGNAL_NEW_DEVICES = f"{DOMAIN}_new_devices_{{}}"
 

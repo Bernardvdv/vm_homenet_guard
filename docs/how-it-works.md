@@ -74,7 +74,7 @@ It takes up to 5 minutes and never runs on a schedule. What it finds overrides h
 
 ## Egress (DNS lookups)
 
-If you run [AdGuard Home](configuration.md#egress-dns-lookups) as your network's DNS resolver and point the integration at it (options → AdGuard Home URL + credentials), the **Show egress** button on a device reads back the domains that device has recently looked up, straight from AdGuard's query log for its IP. It's a single read-only API call — nothing is sent to the device and no traffic is intercepted. A device only appears if it actually uses AdGuard for DNS (set at the Hub's DHCP, or manually on the device), and encrypted-DNS features such as iCloud Private Relay bypass it.
+If you run [AdGuard Home](configuration.md#egress-dns-lookups) as your network's DNS resolver and point the integration at it (options → AdGuard Home URL + credentials), the **Show egress** button on a device reads back the domains that device has recently looked up, straight from AdGuard's query log for its IP. It's a single read-only API call — nothing is sent to the device and no traffic is intercepted. A device only appears if it actually uses AdGuard for DNS (set at the Hub's DHCP, or manually on the device), and encrypted-DNS features such as iCloud Private Relay bypass it. Turn on **Watch egress** in the options to have it check each connected device hourly and alert (`vm_homenet_guard_new_egress`) the first time a device contacts a new domain; domains AdGuard blocked show as a low finding.
 
 ## Presence
 

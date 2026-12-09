@@ -27,7 +27,7 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -43,12 +43,14 @@ from .const import (
     CONF_ADGUARD_PASSWORD,
     CONF_ADGUARD_URL,
     CONF_ADGUARD_USERNAME,
+    CONF_EGRESS_WATCH,
     CONF_INTERNET_CHECK,
     CONF_NOTIFY,
     CONF_NOTIFY_SERVICE,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_SUBNET,
     CONF_TOP_PORTS,
+    DEFAULT_EGRESS_WATCH,
     DEFAULT_NOTIFY,
     DEFAULT_SCAN_INTERVAL_HOURS,
     DEFAULT_TOP_PORTS,
@@ -58,6 +60,7 @@ from .const import (
     EVENT_HUB_CONFIG_CHANGED,
     EVENT_HUB_LOGIN_FAILED,
     EVENT_NEW_DEVICE,
+    EVENT_NEW_EGRESS,
     EVENT_NEW_PORT,
     EVENT_RISK_INCREASED,
     HUB_INTERVAL,
@@ -331,6 +334,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._scan_kicked = False
         self.identifying: set[str] = set()
         self.egressing: set[str] = set()
+        self._issues: set[str] = set()
 
     # -- lifecycle ---------------------------------------------------------------------
 
@@ -459,6 +463,57 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.egressing.discard(mac)
             self.rebuild()
 
+    async def async_egress_watch(self, now: Any = None) -> None:
+        """Baseline each device's DNS lookups from AdGuard and alert on brand-new domains."""
+        if not self.adguard_configured or not _opt(self.entry, CONF_EGRESS_WATCH, DEFAULT_EGRESS_WATCH):
+            return
+        from .egress import egress
+
+        devices = (self.data or {}).get("devices", {})
+        targets = [(mac, d) for mac, d in devices.items() if d.get("connected") and d.get("ip")][:80]
+        if not targets:
+            return
+        session = async_get_clientsession(self.hass)
+        url = _opt(self.entry, CONF_ADGUARD_URL, "")
+        user = _opt(self.entry, CONF_ADGUARD_USERNAME, "")
+        pw = _opt(self.entry, CONF_ADGUARD_PASSWORD, "")
+        notify = _opt(self.entry, CONF_NOTIFY, DEFAULT_NOTIFY)
+        seen_all = self.state.setdefault("egress_seen", {})
+        stamp = dt_util.utcnow().isoformat()
+        changed = False
+        for mac, d in targets:
+            try:
+                res = await egress(session, url, user, pw, d["ip"], limit=500, top=2000)
+            except Exception as err:  # noqa: BLE001 - one device failing must not stop the sweep
+                _LOGGER.debug("Egress watch for %s failed: %s", mac, err)
+                continue
+            domains = sorted({x["host"] for x in res["domains"]})
+            blocked = sorted({x["host"] for x in res["domains"] if x["blocked"]})
+            rec = seen_all.get(mac)
+            if rec is None:  # first sighting establishes the baseline silently
+                seen_all[mac] = {"domains": domains[-1000:], "blocked": blocked, "ts": stamp}
+                changed = True
+                continue
+            base = set(rec.get("domains", []))
+            new = [x for x in domains if x not in base]
+            if blocked != rec.get("blocked"):
+                rec["blocked"] = blocked
+                changed = True
+            rec["ts"] = stamp
+            if new:
+                rec["domains"] = sorted(base.union(domains))[-1000:]
+                changed = True
+                self.log("new_egress", f"{d['name']}: new domain(s) {', '.join(new[:5])}", mac)
+                self.hass.bus.async_fire(
+                    EVENT_NEW_EGRESS,
+                    {"mac": mac, "name": d["name"], "ip": d["ip"], "new_domains": new[:50]},
+                )
+                if notify:
+                    self._notify(f"egress_{mac}", "Device contacting a new domain", d, "New: " + ", ".join(new[:5]))
+        if changed:
+            self._save()
+            self.rebuild()
+
     async def async_check_exposure(self, now: Any = None) -> None:
         """What the internet sees on the public IP (Shodan InternetDB, refreshed every few days by Shodan)."""
         from .discovery import exposure
@@ -484,6 +539,8 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.entry.async_create_background_task(self.hass, self.async_check_exposure(), f"{DOMAIN} exposure")
         self.entry.async_on_unload(async_track_time_interval(self.hass, self.async_discover, timedelta(hours=1)))
         self.entry.async_on_unload(async_track_time_interval(self.hass, self.async_check_exposure, timedelta(hours=12)))
+        self.entry.async_on_unload(async_track_time_interval(self.hass, self.async_egress_watch, timedelta(hours=1)))
+        self.entry.async_on_unload(async_call_later(self.hass, 180, self.async_egress_watch))
 
     @callback
     def _on_hub(self) -> None:
@@ -597,6 +654,11 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             upd = self._update_info(updates.get(ha_dev.id, []) if ha_dev else [])
             extra = [(k, lvl, label, p["port"]) for p in ports for k, lvl, label in version_findings(p)]
             extra += [f for p in ports for f in posture_findings(p)]
+            watched = (self.state.get("egress_seen") or {}).get(mac)
+            if watched and watched.get("blocked"):
+                blk = watched["blocked"]
+                extra.append(("egress_blocked", "low",
+                              f"Contacted {len(blk)} blocked domain(s): {', '.join(blk[:3])}", None))
             if upd and upd["available"]:
                 extra.append(("fw", "low", f"Firmware update available: {upd['installed']} -> {upd['latest']}", None))
             risk, findings = assess(mac, ip, ports, hub.get("port_forwards", []), hub.get("dmz_ip"), ack, extra)
@@ -657,6 +719,7 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             }
 
         self._track(devices, hub_ok)
+        self._sync_issues(devices)
         new_macs = [mac for mac, d in devices.items() if self._ensure_device(d)]
         score, grade, issues = compute_score(list(devices.values()), hub, self.state.get("exposure"))
         self.async_set_updated_data(
@@ -680,6 +743,22 @@ class InventoryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         if new_macs:
             async_dispatcher_send(self.hass, SIGNAL_NEW_DEVICES.format(self.entry.entry_id))
+
+    def _sync_issues(self, devices: dict[str, dict[str, Any]]) -> None:
+        """Surface cleartext-login posture findings as Home Assistant Repairs issues."""
+        wanted: dict[str, dict[str, Any]] = {}
+        for mac, d in devices.items():
+            if any("plain HTTP" in f["label"] and not f["acknowledged"] for f in d["findings"]):
+                wanted[f"cleartext_{mac}"] = {"name": d["name"], "ip": d["ip"] or "no IP"}
+        for issue_id in self._issues - set(wanted):
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+        for issue_id, ph in wanted.items():
+            ir.async_create_issue(
+                self.hass, DOMAIN, issue_id,
+                is_fixable=False, severity=ir.IssueSeverity.WARNING,
+                translation_key="cleartext_login", translation_placeholders=ph,
+            )
+        self._issues = set(wanted)
 
     # -- history and alerts ------------------------------------------------------------
 

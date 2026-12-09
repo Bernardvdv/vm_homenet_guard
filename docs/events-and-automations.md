@@ -13,6 +13,7 @@ Every event's data includes `mac`, `name`, `ip`, `vendor`, `type`, `trusted`, `r
 | `vm_homenet_guard_device_online` | That device comes back. | |
 | `vm_homenet_guard_hub_config_changed` | Port forwards, UPnP or DMZ change on the Hub. | `changed`, `before`, `after` (no device fields) |
 | `vm_homenet_guard_hub_login_failed` | The Hub's event log shows a failed admin login. | `time`, `priority`, `message` (no device fields) |
+| `vm_homenet_guard_new_egress` | A device looks up a domain it never has before (egress watch on). | `new_domains` |
 
 The first time the integration runs (until the first port scan finishes), everything found is treated as the starting inventory, so you don't get a burst of "new device" events.
 
@@ -144,3 +145,7 @@ actions:
         Untrusted device on the network while nobody's home:
         {{ state_attr('sensor.virgin_media_hub_f3896lg_untrusted_devices_online', 'devices') | join(', ') }}
 ```
+
+## Blueprints
+
+Ready-made automation blueprints ship in [`blueprints/automation/vm_homenet_guard/`](../blueprints/automation/vm_homenet_guard): **New device alert** and **New egress domain alert**. Copy them into `config/blueprints/automation/vm_homenet_guard/` (or import by URL), then create an automation from each and pick your notify service.

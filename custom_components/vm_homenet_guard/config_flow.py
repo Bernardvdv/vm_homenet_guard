@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlparse
 
 import voluptuous as vol
 from homeassistant.config_entries import (
@@ -16,6 +17,7 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 from liberty_global_gateway import (
     GatewayAuthError,
     GatewayError,
@@ -30,6 +32,7 @@ from .const import (
     CONF_ADGUARD_USERNAME,
     CONF_DIGEST,
     CONF_DIGEST_TIME,
+    CONF_EGRESS_WATCH,
     CONF_INTERNET_CHECK,
     CONF_NOTIFY,
     CONF_NOTIFY_SERVICE,
@@ -38,6 +41,7 @@ from .const import (
     CONF_TOP_PORTS,
     DEFAULT_DIGEST,
     DEFAULT_DIGEST_TIME,
+    DEFAULT_EGRESS_WATCH,
     DEFAULT_HOST,
     DEFAULT_NOTIFY,
     DEFAULT_SCAN_INTERVAL_HOURS,
@@ -68,6 +72,18 @@ async def _validate(hass: HomeAssistant, host: str, password: str) -> tuple[str 
 
 class NetworkInventoryConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+    _discovered_host: str | None = None
+
+    async def async_step_ssdp(self, discovery_info: SsdpServiceInfo) -> ConfigFlowResult:
+        """The Virgin Media / Sagemcom gateway advertises itself over UPnP."""
+        host = urlparse(discovery_info.ssdp_location or "").hostname
+        if not host:
+            return self.async_abort(reason="cannot_connect")
+        await self.async_set_unique_id(host)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self._discovered_host = host
+        self.context["title_placeholders"] = {"name": f"Virgin Media Hub ({host})"}
+        return await self.async_step_user()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -90,7 +106,7 @@ class NetworkInventoryConfigFlow(ConfigFlow, domain=DOMAIN):
                         ),
                     }
                 ),
-                user_input or {CONF_HOST: DEFAULT_HOST},
+                user_input or {CONF_HOST: self._discovered_host or DEFAULT_HOST},
             ),
             errors=errors,
         )
@@ -156,6 +172,7 @@ class NetworkInventoryOptionsFlow(OptionsFlow):
                 vol.Optional(CONF_ADGUARD_PASSWORD): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 ),
+                vol.Required(CONF_EGRESS_WATCH, default=DEFAULT_EGRESS_WATCH): bool,
             }
         )
         return self.async_show_form(
